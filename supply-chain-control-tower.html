@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supply Chain Control Tower</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F1F3D;
+  --navy-mid: #162847;
+  --navy-light: #1E3A5F;
+  --blue: #1E5CB3;
+  --blue-bright: #2A72D5;
+  --blue-light: #EBF2FF;
+  --slate: #4A5568;
+  --slate-light: #718096;
+  --border: #E2E8F0;
+  --bg: #F7F9FC;
+  --white: #FFFFFF;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --green: #059669;
+  --green-bg: #ECFDF5;
+  --text: #1A202C;
+  --text-mid: #4A5568;
+  --text-light: #718096;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.06);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ── SCREENS ─────────────────────────────────────────── */
+.screen { display: none; }
+.screen.active { display: flex; }
+
+/* ── LOGIN ───────────────────────────────────────────── */
+#screen-login {
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0F1F3D 0%, #1E3A5F 40%, #162847 100%);
+  position: relative;
+  overflow: hidden;
+}
+#screen-login::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(42,114,213,0.15) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+#screen-login::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(30,92,179,0.1) 0%, transparent 70%);
+  bottom: -50px; left: -50px;
+  pointer-events: none;
+}
+.login-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 16px;
+  padding: 48px 44px;
+  width: 420px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+  z-index: 1;
+}
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.login-logo-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #1E5CB3, #2A72D5);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(30,92,179,0.35);
+}
+.login-logo-icon svg { width: 24px; height: 24px; color: white; }
+.login-logo-text { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.login-logo-text span { display: block; font-weight: 400; font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.login-heading { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.login-sub { font-size: 13px; color: var(--text-light); margin-bottom: 28px; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 6px; letter-spacing: 0.3px; }
+.form-input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-family: inherit; font-size: 13px; color: var(--text);
+  background: var(--white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+.form-input:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(42,114,213,0.12); }
+.form-forgot { display: flex; justify-content: flex-end; margin-top: -8px; margin-bottom: 16px; }
+.form-forgot a { font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 500; }
+.form-forgot a:hover { color: var(--blue-bright); }
+.btn-login {
+  width: 100%; padding: 11px;
+  background: linear-gradient(135deg, #1E5CB3, #2A72D5);
+  border: none; border-radius: var(--radius);
+  color: white; font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(30,92,179,0.3);
+}
+.btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(30,92,179,0.4); }
+.btn-login:active { transform: translateY(0); }
+.login-error {
+  background: var(--red-bg); border: 1px solid #FCA5A5;
+  border-radius: var(--radius); padding: 10px 12px;
+  font-size: 12px; color: var(--red); margin-bottom: 14px;
+  display: none; align-items: center; gap: 8px;
+}
+.login-error.show { display: flex; }
+.spinner { display: none; }
+.spinner.show { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── APP SHELL ────────────────────────────────────────── */
+#screen-app {
+  height: 100vh;
+  flex-direction: row;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar {
+  width: 220px;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sidebar-brand {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-brand-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #1E5CB3, #2A72D5);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar-brand-icon svg { width: 18px; height: 18px; color: white; }
+.sidebar-brand-text { font-size: 12px; font-weight: 700; color: white; line-height: 1.2; }
+.sidebar-brand-text span { display: block; font-size: 10px; font-weight: 400; color: rgba(255,255,255,0.4); margin-top: 1px; }
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
+  color: rgba(255,255,255,0.3); text-transform: uppercase;
+  padding: 10px 18px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer; font-size: 12.5px; font-weight: 500;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: white; background: rgba(42,114,213,0.15);
+  border-left-color: var(--blue-bright);
+}
+.sidebar-user {
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #2A72D5, #1E5CB3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 12px; font-weight: 600; color: white; truncate: ellipsis; white-space: nowrap; overflow: hidden; }
+.user-role { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+/* ── MAIN CONTENT ────────────────────────────────────── */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── TOP BAR ─────────────────────────────────────────── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-left { display: flex; align-items: center; gap: 8px; }
+.topbar-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+.topbar-breadcrumb { font-size: 11px; color: var(--text-light); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-badge {
+  padding: 3px 9px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+  background: var(--blue-light); color: var(--blue);
+}
+
+/* ── PAGE BODY ────────────────────────────────────────── */
+.page-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 20px 24px;
+}
+.page-inner { max-width: 100%; }
+
+/* ── TOGGLE GROUP ─────────────────────────────────────── */
+.toggle-group {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px;
+  gap: 2px;
+}
+.toggle-btn {
+  padding: 6px 16px;
+  border: none; border-radius: 6px;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+  color: var(--text-mid); background: transparent;
+}
+.toggle-btn.active {
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+.toggle-btn:not(.active):hover { color: var(--navy); background: rgba(255,255,255,0.6); }
+
+/* ── FILTER BAR ───────────────────────────────────────── */
+.filter-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+.filter-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.filter-card-title { font-size: 11px; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-actions { display: flex; gap: 8px; }
+.filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.filter-item { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.filter-label { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; }
+.filter-select, .filter-input {
+  padding: 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit; font-size: 12px; color: var(--text);
+  background: var(--white); outline: none;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+.filter-select:focus, .filter-input:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 2px rgba(42,114,213,0.1); }
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: none;
+}
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-mid);
+}
+.btn-outline:hover { border-color: var(--blue-bright); color: var(--blue); background: var(--blue-light); }
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 2px 6px rgba(30,92,179,0.25);
+}
+.btn-primary:hover { background: var(--blue-bright); box-shadow: 0 4px 10px rgba(30,92,179,0.35); }
+.btn-success {
+  background: var(--green); color: white;
+  box-shadow: 0 2px 6px rgba(5,150,105,0.2);
+}
+.btn-success:hover { background: #047857; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn svg { width: 13px; height: 13px; }
+
+/* ── KPI CARDS ────────────────────────────────────────── */
+.kpi-row { display: grid; gap: 12px; margin-bottom: 16px; }
+.kpi-row-5 { grid-template-columns: repeat(5, 1fr); }
+.kpi-row-7 { grid-template-columns: repeat(7, 1fr); }
+.kpi-row-6 { grid-template-columns: repeat(6, 1fr); }
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.kpi-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--blue-bright));
+}
+.kpi-card.green::before { background: linear-gradient(90deg, #059669, #10B981); }
+.kpi-card.amber::before { background: linear-gradient(90deg, #D97706, #F59E0B); }
+.kpi-card.red::before { background: linear-gradient(90deg, #DC2626, #EF4444); }
+.kpi-card.purple::before { background: linear-gradient(90deg, #7C3AED, #8B5CF6); }
+.kpi-label { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.kpi-value { font-size: 22px; font-weight: 800; color: var(--navy); font-family: 'JetBrains Mono', monospace; line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 10px; color: var(--text-light); }
+.kpi-trend { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 99px; }
+.kpi-trend.up { background: var(--green-bg); color: var(--green); }
+.kpi-trend.down { background: var(--red-bg); color: var(--red); }
+
+/* ── TABLE WRAPPER ────────────────────────────────────── */
+.table-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.table-card-header {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--white);
+  flex-shrink: 0;
+}
+.table-card-title { font-size: 12px; font-weight: 700; color: var(--navy); }
+.table-scroll { overflow-x: auto; }
+.table-scroll::-webkit-scrollbar { height: 4px; }
+.table-scroll::-webkit-scrollbar-track { background: var(--bg); }
+.table-scroll::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 2px; }
+
+table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data-table thead { position: sticky; top: 0; z-index: 5; }
+table.data-table thead tr { background: var(--bg); }
+table.data-table thead tr.group-row { background: #EBF0F8; }
+table.data-table th {
+  padding: 8px 12px; text-align: left;
+  font-size: 10px; font-weight: 700; color: var(--text-mid);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table th.week-actual { background: #F0FDF4; color: #065F46; }
+table.data-table th.week-forecast { background: #EFF6FF; color: #1E40AF; }
+table.data-table th.week-input { background: #FFFBEB; color: #92400E; }
+table.data-table th.center { text-align: center; }
+table.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  color: var(--text); white-space: nowrap;
+}
+table.data-table td.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: right; }
+table.data-table td.center { text-align: center; }
+table.data-table tbody tr:hover { background: #F8FAFF; }
+table.data-table tbody tr.group-header {
+  background: #F8FAFF; cursor: pointer; font-weight: 600;
+}
+table.data-table tbody tr.group-header:hover { background: #EEF2FF; }
+table.data-table tbody tr.child-row td:first-child { padding-left: 32px; }
+table.data-table tbody tr.child-row { display: none; }
+table.data-table tbody tr.child-row.expanded { display: table-row; }
+table.data-table tbody tr.child-row td { background: #FAFCFF; font-size: 11.5px; }
+
+.expand-btn {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1px solid var(--border); background: var(--white);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; cursor: pointer; transition: all 0.15s;
+  color: var(--text-mid); margin-right: 6px; flex-shrink: 0;
+  font-weight: 700;
+}
+.expand-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+/* Week cell input */
+.week-input-cell {
+  width: 72px; padding: 3px 6px;
+  border: 1px solid var(--border); border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  text-align: right; background: white; color: var(--text);
+  transition: border-color 0.15s;
+}
+.week-input-cell:focus { outline: none; border-color: var(--blue-bright); background: var(--blue-light); }
+
+/* ── BADGES ──────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 10px; font-weight: 600;
+}
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-grey { background: #F1F5F9; color: var(--slate); }
+.badge-purple { background: #F5F3FF; color: #7C3AED; }
+
+/* Status dot */
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot-green { background: var(--green); }
+.dot-red { background: var(--red); }
+.dot-amber { background: var(--amber); }
+
+/* ── SECTION HEADER ──────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title { font-size: 13px; font-weight: 700; color: var(--navy); }
+.section-meta { font-size: 11px; color: var(--text-light); }
+
+/* ── SUPPLY SCREEN ────────────────────────────────────── */
+.supply-layout { display: flex; gap: 16px; height: calc(100vh - 52px - 40px); }
+.supplier-panel {
+  width: 180px; flex-shrink: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.supplier-panel-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; color: var(--navy);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  background: var(--bg);
+}
+.supplier-list { flex: 1; overflow-y: auto; padding: 6px; }
+.supplier-item {
+  padding: 8px 10px; border-radius: 6px;
+  cursor: pointer; transition: all 0.12s;
+  font-size: 12px; color: var(--text-mid);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.supplier-item:hover { background: var(--blue-light); color: var(--blue); }
+.supplier-item.active { background: var(--blue); color: white; font-weight: 600; }
+.supplier-item .supplier-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.supply-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Upload section */
+.upload-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 20px;
+}
+.upload-area {
+  flex: 1;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: border-color 0.15s;
+}
+.upload-area:hover { border-color: var(--blue-bright); background: var(--blue-light); }
+.upload-area svg { width: 24px; height: 24px; color: var(--blue); flex-shrink: 0; }
+.upload-area-text { font-size: 12px; color: var(--text-mid); }
+.upload-area-text strong { display: block; color: var(--navy); font-weight: 600; }
+.upload-status {
+  flex-shrink: 0; padding: 10px 14px;
+  background: var(--green-bg);
+  border: 1px solid #A7F3D0;
+  border-radius: var(--radius);
+  font-size: 11px; color: var(--green);
+  text-align: center;
+}
+.upload-status strong { display: block; font-size: 12px; margin-bottom: 2px; }
+
+/* ── NETTING DRAWER ───────────────────────────────────── */
+.netting-layout { display: flex; gap: 0; position: relative; overflow: hidden; }
+.netting-main { flex: 1; overflow: hidden; transition: margin-right 0.25s; }
+.netting-drawer {
+  width: 0; overflow: hidden;
+  transition: width 0.25s ease;
+  flex-shrink: 0;
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 16px rgba(0,0,0,0.06);
+}
+.netting-drawer.open { width: 340px; }
+.drawer-inner { width: 340px; padding: 18px; overflow-y: auto; height: 100%; }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.drawer-title { font-size: 13px; font-weight: 700; color: var(--navy); }
+.drawer-close {
+  width: 26px; height: 26px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: var(--text-mid);
+  transition: all 0.15s;
+}
+.drawer-close:hover { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.drawer-section { margin-bottom: 16px; }
+.drawer-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 8px; }
+.waterfall-bar { height: 22px; border-radius: 4px; margin-bottom: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 600; color: white; }
+.drawer-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #F1F5F9; }
+.drawer-row:last-child { border-bottom: none; }
+.drawer-row-label { font-size: 11px; color: var(--text-mid); }
+.drawer-row-value { font-size: 11px; font-weight: 600; color: var(--navy); font-family: 'JetBrains Mono', monospace; }
+
+/* ── NET CELL COLORS ─────────────────────────────────── */
+.net-surplus { background: #F0FDF4; color: #065F46; font-weight: 600; }
+.net-risk { background: #FFFBEB; color: #92400E; font-weight: 600; }
+.net-shortage { background: #FEF2F2; color: #991B1B; font-weight: 600; }
+
+/* ── TABS ────────────────────────────────────────────── */
+.tab-row { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 14px; gap: 0; }
+.tab-item {
+  padding: 8px 16px; font-size: 12px; font-weight: 600;
+  color: var(--text-light); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all 0.15s;
+}
+.tab-item.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-item:hover:not(.active) { color: var(--navy); }
+
+/* ── HIDDEN UTILS ─────────────────────────────────────── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-2 { margin-top: 8px; }
+.mb-2 { margin-bottom: 8px; }
+.text-right { text-align: right; }
+.w-full { width: 100%; }
+.opacity-50 { opacity: 0.5; }
+
+/* Fade in */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.2s ease; }
+
+/* HB badges */
+.hb-allocated { background: #EDE9FE; color: #5B21B6; }
+.hb-prop { background: #FEF3C7; color: #92400E; }
+.hb-non { background: #F1F5F9; color: #475569; }
+
+/* Inventory category chips */
+.cat-fg { background: #EFF6FF; color: #1E40AF; }
+.cat-pcc { background: #F0FDF4; color: #065F46; }
+.cat-hb { background: #FDF4FF; color: #6B21A8; }
+
+/* Supply confidence dots */
+.conf-high { color: var(--green); font-weight: 600; }
+.conf-mid { color: var(--amber); font-weight: 600; }
+.conf-low { color: var(--red); font-weight: 600; }
+
+/* ── SCROLLBAR GLOBAL ────────────────────────────────── */
+.page-body::-webkit-scrollbar { width: 4px; }
+.page-body::-webkit-scrollbar-track { background: transparent; }
+.page-body::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 2px; }
+.supplier-list::-webkit-scrollbar { width: 3px; }
+.supplier-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="login-logo-text">Supply Control Tower <span>Enterprise Platform v3.1</span></div>
+    </div>
+    <h2 class="login-heading">Welcome back</h2>
+    <p class="login-sub">Sign in to your control tower account</p>
+    <div id="login-error" class="login-error">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Invalid credentials. Use any username and password to demo.
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="login-user" placeholder="e.g. john.doe@company.com" value="admin@sct.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="login-pass" placeholder="••••••••" value="password">
+    </div>
+    <div class="form-forgot"><a href="#">Forgot password?</a></div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">
+      <span class="spinner" id="login-spinner"></span>
+      Sign In to Control Tower
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">ControlTower <span>Supply Chain Suite</span></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Planning</div>
+      <div class="nav-item active" onclick="showPage('demand')" id="nav-demand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Demand Management
+      </div>
+      <div class="nav-item" onclick="showPage('inventory')" id="nav-inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Inventory
+      </div>
+      <div class="nav-item" onclick="showPage('supply')" id="nav-supply">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Supply
+      </div>
+      <div class="nav-section-label">Optimization</div>
+      <div class="nav-item" onclick="showPage('netting')" id="nav-netting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+        Netting Engine
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">John Doe</div>
+        <div class="user-role">Planning Manager</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Demand Management</div>
+        <div class="topbar-breadcrumb" id="topbar-breadcrumb">· Overview</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">FY2026 · Q1</span>
+        <div style="font-size:11px;color:var(--text-light);display:flex;align-items:center;gap:5px;">
+          <span class="dot dot-green"></span> Live Data
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PAGE: DEMAND
+    ═══════════════════════════════════════════════════ -->
+    <div id="page-demand" class="page-body fade-in">
+      <div class="section-header">
+        <div class="flex items-center gap-3">
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setDemandView('GA',this)">GA</button>
+            <button class="toggle-btn" onclick="setDemandView('Ford',this)">Ford</button>
+          </div>
+          <div class="flex items-center gap-2" style="font-size:11px;color:var(--text-light);">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="admin-mode-check" onchange="toggleAdminMode()" style="cursor:pointer;"> Admin Mode
+            </label>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm" onclick="resetDemandFilters()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+            Reset Filters
+          </button>
+          <button class="btn btn-success btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export to Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- GA Filters -->
+      <div id="demand-filters-ga" class="filter-card">
+        <div class="filter-row">
+          <div class="filter-item"><span class="filter-label">Customer</span><select class="filter-select"><option>All Customers</option><option>AutoCorp</option><option>SteelTech</option><option>MetalWorks Inc</option></select></div>
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All Grades</option><option>A-HR180</option><option>B-CR220</option><option>PR-DP600</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option><option>Narrow</option><option>Medium</option><option>Wide</option></select></div>
+          <div class="filter-item"><span class="filter-label">CM Plant</span><select class="filter-select"><option>All Plants</option><option>Plant A</option><option>Plant B</option><option>Plant C</option></select></div>
+          <div class="filter-item"><span class="filter-label">Month</span><select class="filter-select"><option>Feb 2026</option><option>Mar 2026</option><option>Apr 2026</option></select></div>
+          <div class="filter-item"><span class="filter-label">Year</span><select class="filter-select"><option>2026</option><option>2025</option></select></div>
+          <div class="filter-item"><span class="filter-label">Demand Type</span><select class="filter-select"><option>All</option><option>Firm</option><option>Tentative</option><option>Forecast</option></select></div>
+        </div>
+      </div>
+
+      <!-- Ford Filters -->
+      <div id="demand-filters-ford" class="filter-card hidden">
+        <div class="filter-row">
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All</option><option>FP180</option><option>FP220</option><option>FP340</option></select></div>
+          <div class="filter-item"><span class="filter-label">PRETREAT</span><select class="filter-select"><option>All</option><option>PT1</option><option>PT2</option><option>None</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option><option>Narrow</option><option>Medium</option><option>Wide</option></select></div>
+          <div class="filter-item"><span class="filter-label">Alloy Specific GR</span><select class="filter-select"><option>All</option><option>5052-H32</option><option>6061-T6</option><option>3003-H14</option></select></div>
+          <div class="filter-item"><span class="filter-label">Month</span><select class="filter-select"><option>Feb 2026</option><option>Mar 2026</option></select></div>
+          <div class="filter-item"><span class="filter-label">Year</span><select class="filter-select"><option>2026</option><option>2025</option></select></div>
+          <div class="filter-item"><span class="filter-label">Demand Type</span><select class="filter-select"><option>All</option><option>Firm</option><option>Release</option><option>Forecast</option></select></div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row kpi-row-5">
+        <div class="kpi-card"><div class="kpi-label">Total Demand</div><div class="kpi-value">84,320</div><div class="kpi-sub">MT · FY2026</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Total Actual</div><div class="kpi-value">61,480</div><div class="kpi-sub">MT · Delivered</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Total Forecast</div><div class="kpi-value">22,840</div><div class="kpi-sub">MT · Projected</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">3-Month Demand</div><div class="kpi-value">26,110</div><div class="kpi-sub">MT · Feb–Apr</div></div>
+        <div class="kpi-card"><div class="kpi-label">6-Month Demand</div><div class="kpi-value">51,920</div><div class="kpi-sub">MT · Feb–Jul</div></div>
+      </div>
+
+      <!-- Weekly Demand Table -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title" id="demand-table-title">GA Weekly Demand</div>
+          <div style="font-size:11px;color:var(--text-light);display:flex;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#DCFCE7;display:inline-block;"></span> Actual</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#DBEAFE;display:inline-block;"></span> Forecast</span>
+            <span id="admin-legend" class="hidden" style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#FEF9C3;display:inline-block;"></span> Editable</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="demand-table">
+            <thead>
+              <tr class="group-row" id="demand-thead-group">
+                <!-- filled by JS -->
+              </tr>
+              <tr id="demand-thead-cols">
+                <!-- filled by JS -->
+              </tr>
+            </thead>
+            <tbody id="demand-tbody">
+              <!-- filled by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PAGE: INVENTORY
+    ═══════════════════════════════════════════════════ -->
+    <div id="page-inventory" class="page-body fade-in hidden">
+      <div class="section-header">
+        <div class="flex items-center gap-3">
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setInvView('Ford',this)">Ford</button>
+            <button class="toggle-btn" onclick="setInvView('GA',this)">GA</button>
+            <button class="toggle-btn" onclick="setInvView('Combined',this)">Combined</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+            Reset
+          </button>
+          <button class="btn btn-success btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Inv Filters -->
+      <div class="filter-card">
+        <div class="filter-row">
+          <div class="filter-item">
+            <span class="filter-label">Category</span>
+            <select class="filter-select" id="inv-cat-filter" onchange="updateSubcat()">
+              <option value="all">All</option>
+              <option value="FG">FG</option>
+              <option value="PCC">PCC</option>
+              <option value="HB">HB</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <span class="filter-label">Sub Category</span>
+            <select class="filter-select" id="inv-subcat-filter">
+              <option>All Sub Categories</option>
+            </select>
+          </div>
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All Grades</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option></select></div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row" style="grid-template-columns:repeat(7,1fr)">
+        <div class="kpi-card"><div class="kpi-label">Total Inventory</div><div class="kpi-value" style="font-size:18px">142,600</div><div class="kpi-sub">MT Total</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Total FG</div><div class="kpi-value" style="font-size:18px">48,200</div><div class="kpi-sub">Finished Goods</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Total PCC</div><div class="kpi-value" style="font-size:18px">61,400</div><div class="kpi-sub">PCC Stock</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Total HB</div><div class="kpi-value" style="font-size:18px">33,000</div><div class="kpi-sub">Hot Band</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Total WIP</div><div class="kpi-value" style="font-size:18px">22,800</div><div class="kpi-sub">Work In Progress</div></div>
+        <div class="kpi-card"><div class="kpi-label">HB Allocated</div><div class="kpi-value" style="font-size:18px">18,500</div><div class="kpi-sub">Committed</div></div>
+        <div class="kpi-card red"><div class="kpi-label">HB Prop. Alloc.</div><div class="kpi-value" style="font-size:18px">9,200</div><div class="kpi-sub">Proportional</div></div>
+      </div>
+
+      <!-- Inv Table -->
+      <div class="table-card" id="inv-table-card">
+        <div class="table-card-header">
+          <div class="table-card-title" id="inv-table-title">Ford Inventory View</div>
+          <div style="display:flex;gap:8px;font-size:11px;color:var(--text-light);">
+            <span class="badge cat-fg">FG</span>
+            <span class="badge cat-pcc">PCC</span>
+            <span class="badge cat-hb">HB</span>
+          </div>
+        </div>
+        <div class="table-scroll" id="inv-table-wrapper">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PAGE: SUPPLY
+    ═══════════════════════════════════════════════════ -->
+    <div id="page-supply" class="page-body fade-in hidden" style="padding:16px 20px;">
+      <div class="supply-layout">
+
+        <!-- Supplier Panel -->
+        <div class="supplier-panel">
+          <div class="supplier-panel-header">Suppliers</div>
+          <div class="supplier-list" id="supplier-list">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <!-- Supply Main -->
+        <div class="supply-main">
+
+          <!-- Upload Card -->
+          <div class="upload-card">
+            <div class="upload-area">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div class="upload-area-text">
+                <strong>Upload Excel Template</strong>
+                Click to upload or drag & drop · .xlsx files only
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="white-space:nowrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Template
+            </button>
+            <div class="upload-status">
+              <strong>✓ Last Upload</strong>
+              Feb 17, 2026 · 14:32<br>
+              <span style="color:var(--green-bg);font-size:10px;">247 rows · OK</span>
+            </div>
+          </div>
+
+          <!-- Supply Table -->
+          <div class="table-card" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+            <div class="table-card-header">
+              <div class="table-card-title" id="supply-table-title">LOGAN — Weekly Supply Schedule</div>
+              <div class="flex gap-2">
+                <button class="btn btn-primary btn-sm">Save Changes</button>
+              </div>
+            </div>
+            <div class="table-scroll" style="flex:1;overflow:auto;">
+              <table class="data-table" id="supply-table">
+                <thead>
+                  <tr id="supply-thead-group"></tr>
+                  <tr id="supply-thead-cols"></tr>
+                </thead>
+                <tbody id="supply-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PAGE: NETTING
+    ═══════════════════════════════════════════════════ -->
+    <div id="page-netting" class="page-body fade-in hidden" style="padding:16px 20px 0;">
+      <div class="netting-layout" style="height:100%;">
+        <div class="netting-main" id="netting-main">
+
+          <div class="section-header" style="margin-bottom:12px;">
+            <div class="flex items-center gap-3">
+              <div class="toggle-group">
+                <button class="toggle-btn active" onclick="setNettingView('Ford',this)">Ford</button>
+                <button class="toggle-btn" onclick="setNettingView('GA',this)">GA</button>
+                <button class="toggle-btn" onclick="setNettingView('Combined',this)">Combined</button>
+              </div>
+            </div>
+            <button class="btn btn-success btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+              Export Netting
+            </button>
+          </div>
+
+          <div class="kpi-row kpi-row-6" style="margin-bottom:12px;">
+            <div class="kpi-card"><div class="kpi-label">Total Demand</div><div class="kpi-value" style="font-size:18px">84,320</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card green"><div class="kpi-label">Qualified Inv.</div><div class="kpi-value" style="font-size:18px">38,400</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card amber"><div class="kpi-label">Non-Qual. Inv.</div><div class="kpi-value" style="font-size:18px">12,200</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card blue"><div class="kpi-label">Total Supply</div><div class="kpi-value" style="font-size:18px">29,600</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card red"><div class="kpi-label">Net Position</div><div class="kpi-value" style="font-size:18px">-4,120</div><div class="kpi-sub">MT Shortage</div></div>
+            <div class="kpi-card purple" id="kpi-weeks-supply"><div class="kpi-label">Weeks of Supply</div><div class="kpi-value" style="font-size:18px">5.2</div><div class="kpi-sub">Ford Only</div></div>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:14px;margin-bottom:10px;font-size:11px;color:var(--text-light);align-items:center;">
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#FEE2E2;display:inline-block;"></span>Shortage</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#FEF3C7;display:inline-block;"></span>Risk</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#D1FAE5;display:inline-block;"></span>Surplus</span>
+            <span style="margin-left:6px;color:var(--blue);">Click any row to view breakdown →</span>
+          </div>
+
+          <div class="table-card" style="overflow:hidden;">
+            <div class="table-card-header">
+              <div class="table-card-title" id="netting-table-title">Ford Netting Engine</div>
+              <div style="font-size:11px;color:var(--text-light);">Wk 1–10 · Feb 3 – Apr 7, 2026</div>
+            </div>
+            <div class="table-scroll" style="max-height:calc(100vh - 370px);overflow:auto;">
+              <table class="data-table" id="netting-table">
+                <thead>
+                  <tr id="netting-thead-group" class="group-row"></tr>
+                  <tr id="netting-thead-cols"></tr>
+                </thead>
+                <tbody id="netting-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Drawer -->
+        <div class="netting-drawer" id="netting-drawer">
+          <div class="drawer-inner">
+            <div class="drawer-header">
+              <div class="drawer-title" id="drawer-sku-title">SKU Breakdown</div>
+              <div class="drawer-close" onclick="closeDrawer()">✕</div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Demand Breakdown</div>
+              <div class="drawer-row"><span class="drawer-row-label">Firm Orders</span><span class="drawer-row-value" style="color:var(--navy)">4,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Tentative</span><span class="drawer-row-value" style="color:var(--amber)">1,100 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Forecast</span><span class="drawer-row-value" style="color:var(--text-mid)">800 MT</span></div>
+              <div class="drawer-row" style="font-weight:700;"><span class="drawer-row-label" style="color:var(--navy);">Total</span><span class="drawer-row-value">6,100 MT</span></div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Inventory Breakdown</div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-fg" style="font-size:9px;">FG</span> Ready Stock</span><span class="drawer-row-value">2,400 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-fg" style="font-size:9px;">FG</span> WIP</span><span class="drawer-row-value">800 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-pcc" style="font-size:9px;">PCC</span> Non-WIP</span><span class="drawer-row-value">3,100 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-hb" style="font-size:9px;">HB</span> Allocated</span><span class="drawer-row-value" style="color:var(--green);">2,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-hb" style="font-size:9px;">HB</span> Prop. Allocated</span><span class="drawer-row-value" style="color:var(--amber);">900 MT</span></div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Supply Contribution</div>
+              <div class="drawer-row"><span class="drawer-row-label">LOGAN</span><span class="drawer-row-value">1,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Sierre</span><span class="drawer-row-value">880 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Arconic TN</span><span class="drawer-row-value">640 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Duffel</span><span class="drawer-row-value">420 MT</span></div>
+              <div class="drawer-row" style="font-weight:700;"><span class="drawer-row-label" style="color:var(--navy);">Total Supply</span><span class="drawer-row-value">3,140 MT</span></div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Net Waterfall</div>
+              <div class="waterfall-bar" style="background:var(--blue);width:100%">Demand: 6,100 MT</div>
+              <div class="waterfall-bar" style="background:var(--green);width:78%">Inventory: 4,760 MT</div>
+              <div class="waterfall-bar" style="background:#7C3AED;width:52%">Supply: 3,140 MT</div>
+              <div class="waterfall-bar" style="background:var(--red);width:30%">Gap: −1,800 MT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end screen-app -->
+
+<script>
+// ──────────────────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────────────────
+const WEEKS = [
+  {label:'Wk 1',date:'Feb 3',actual:true},
+  {label:'Wk 2',date:'Feb 10',actual:true},
+  {label:'Wk 3',date:'Feb 17',actual:true},
+  {label:'Wk 4',date:'Feb 24',actual:false},
+  {label:'Wk 5',date:'Mar 3',actual:false},
+  {label:'Wk 6',date:'Mar 10',actual:false},
+  {label:'Wk 7',date:'Mar 17',actual:false},
+  {label:'Wk 8',date:'Mar 24',actual:false},
+];
+
+const DEMAND_GA = [
+  {customer:'AutoCorp',grade:'A-HR180',width:'Narrow',plant:'Plant A',vals:[1200,1350,1180,0,1400,1320,1280,1410]},
+  {customer:'AutoCorp',grade:'A-HR220',width:'Medium',plant:'Plant A',vals:[980,1020,1005,0,1100,1080,1150,1090]},
+  {customer:'SteelTech',grade:'B-CR180',width:'Wide',plant:'Plant B',vals:[760,820,790,0,850,840,880,870]},
+  {customer:'SteelTech',grade:'B-CR220',width:'Narrow',plant:'Plant B',vals:[540,580,560,0,610,600,625,615]},
+  {customer:'MetalWorks',grade:'PR-DP600',width:'Medium',plant:'Plant C',vals:[1850,1920,1880,0,2000,1960,2020,2010]},
+  {customer:'MetalWorks',grade:'A-HR340',width:'Wide',plant:'Plant C',vals:[420,460,445,0,490,480,505,500]},
+];
+
+const DEMAND_FORD = [
+  {grade:'FP180',pretreat:'PT1',width:'Narrow',alloy:'5052-H32',vals:[2200,2350,2280,0,2400,2320,2380,2410]},
+  {grade:'FP220',pretreat:'PT2',width:'Medium',alloy:'6061-T6',vals:[1800,1820,1805,0,1900,1880,1850,1890]},
+  {grade:'FP280',pretreat:'None',width:'Wide',alloy:'3003-H14',vals:[960,1020,990,0,1050,1040,1080,1070]},
+  {grade:'FP180',pretreat:'PT1',width:'Medium',alloy:'5052-H32',vals:[740,780,760,0,810,800,825,815]},
+  {grade:'FP220',pretreat:'PT2',width:'Wide',alloy:'6061-T6',vals:[1350,1400,1380,0,1450,1440,1465,1460]},
+];
+
+const SUPPLIERS = [
+  {name:'LOGAN',status:'green'},{name:'Sierre',status:'green'},
+  {name:'Arconic TN',status:'amber'},{name:'Duffel',status:'green'},
+  {name:'Constellium',status:'green'},{name:'Bohai',status:'red'},
+  {name:'ADI',status:'green'},{name:'Arconic DAV',status:'amber'},
+  {name:'Koblenz',status:'green'},{name:'Commonwealth',status:'green'},
+  {name:'Ulsan',status:'green'},{name:'Maaden',status:'amber'},
+];
+
+const SUPPLY_ROWS = [
+  {grade:'A-HR180',gauge:'0.85',width:'1250',wg:'Medium',desc:'Automotive HR',prod:[1100,1100,1200,1200,1100,1200,1200,1100],osw:[0,200,0,300,0,200,0,100],ford_pct:[45,45,50,45,45,48,48,45],appr:[92,92,95,90,92,94,94,92],qconf:[95,95,96,94,95,96,96,95],sconf:[4.2,4.2,4.5,4.0,4.2,4.4,4.4,4.2]},
+  {grade:'B-CR220',gauge:'1.20',width:'1500',wg:'Wide',desc:'Cold Rolled Str',prod:[800,800,850,800,800,850,850,800],osw:[100,0,150,0,100,0,150,0],ford_pct:[40,40,42,40,40,42,42,40],appr:[88,88,90,87,88,90,90,88],qconf:[90,90,92,89,90,91,91,90],sconf:[3.8,3.8,4.0,3.7,3.8,4.0,4.0,3.8]},
+  {grade:'PR-DP600',gauge:'1.50',width:'1000',wg:'Narrow',desc:'DP Steel Prem',prod:[600,600,650,600,600,650,650,600],osw:[0,0,0,200,0,0,0,150],ford_pct:[55,55,58,55,55,58,58,55],appr:[95,95,97,93,95,96,96,95],qconf:[97,97,98,96,97,98,98,97],sconf:[4.7,4.7,4.8,4.6,4.7,4.8,4.8,4.7]},
+];
+
+const INV_FORD = [
+  {group:'FP180 / PT1 / Narrow',children:[
+    {sku:'FP180-PT1-N-001',cat:'FG',subcat:'Ready',qty:2400},
+    {sku:'FP180-PT1-N-002',cat:'FG',subcat:'WIP',qty:600},
+    {sku:'FP180-PT1-N-003',cat:'PCC',subcat:'Non-WIP',qty:1800},
+    {sku:'FP180-PT1-N-HB1',cat:'HB',subcat:'Allocated',qty:1200},
+  ]},
+  {group:'FP220 / PT2 / Medium',children:[
+    {sku:'FP220-PT2-M-001',cat:'FG',subcat:'Ready',qty:1800},
+    {sku:'FP220-PT2-M-WIP',cat:'FG',subcat:'WIP',qty:400},
+    {sku:'FP220-PT2-M-PCC',cat:'PCC',subcat:'WIP',qty:2200},
+    {sku:'FP220-PT2-M-HB',cat:'HB',subcat:'Prop. Allocated',qty:900},
+  ]},
+  {group:'FP280 / None / Wide',children:[
+    {sku:'FP280-N-W-001',cat:'FG',subcat:'Ready',qty:3100},
+    {sku:'FP280-N-W-PCC',cat:'PCC',subcat:'Non-WIP',qty:1600},
+    {sku:'FP280-N-W-HB',cat:'HB',subcat:'Non Allocated',qty:600},
+  ]},
+];
+
+const INV_GA = [
+  {group:'AutoCorp / A-HR180 / Plant A / Narrow',children:[
+    {sku:'AC-HR180-A-N-001',cat:'FG',subcat:'Ready',qty:1600},
+    {sku:'AC-HR180-A-N-WIP',cat:'FG',subcat:'WIP',qty:320},
+    {sku:'AC-HR180-A-PCC',cat:'PCC',subcat:'Non-WIP',qty:2100},
+    {sku:'AC-HR180-A-HB',cat:'HB',subcat:'Allocated',qty:800},
+  ]},
+  {group:'SteelTech / B-CR220 / Plant B / Wide',children:[
+    {sku:'ST-CR220-B-W-001',cat:'FG',subcat:'Ready',qty:900},
+    {sku:'ST-CR220-B-PCC',cat:'PCC',subcat:'WIP',qty:1400},
+    {sku:'ST-CR220-B-HB',cat:'HB',subcat:'Prop. Allocated',qty:550},
+  ]},
+  {group:'MetalWorks / PR-DP600 / Plant C / Medium',children:[
+    {sku:'MW-DP600-C-M-001',cat:'FG',subcat:'Ready',qty:2200},
+    {sku:'MW-DP600-C-M-WIP',cat:'FG',subcat:'WIP',qty:480},
+    {sku:'MW-DP600-C-PCC',cat:'PCC',subcat:'Non-WIP',qty:3400},
+    {sku:'MW-DP600-C-HB',cat:'HB',subcat:'Non Allocated',qty:340},
+  ]},
+];
+
+const INV_COMBINED = [
+  {sku:'SKU-FP180-001',customer:'Ford',alloy:'FP180',width:'Narrow',cat:'FG',subcat:'Ready',ford:2400,ga:0},
+  {sku:'SKU-AC-HR180',customer:'AutoCorp',alloy:'A-HR180',width:'Narrow',cat:'FG',subcat:'Ready',ford:0,ga:1600},
+  {sku:'SKU-FP220-002',customer:'Ford',alloy:'FP220',width:'Medium',cat:'PCC',subcat:'WIP',ford:2200,ga:0},
+  {sku:'SKU-ST-CR220',customer:'SteelTech',alloy:'B-CR220',width:'Wide',cat:'PCC',subcat:'Non-WIP',ford:0,ga:1400},
+  {sku:'SKU-HB-ALLOC',customer:'Ford',alloy:'FP180',width:'Narrow',cat:'HB',subcat:'Allocated',ford:1200,ga:800},
+  {sku:'SKU-HB-PROP',customer:'Mixed',alloy:'FP220',width:'Medium',cat:'HB',subcat:'Prop. Allocated',ford:900,ga:550},
+  {sku:'SKU-HB-NONALLOC',customer:'None',alloy:'FP280',width:'Wide',cat:'HB',subcat:'Non Allocated',ford:600,ga:340},
+];
+
+const NETTING_FORD = [
+  {sku:'FP180-PT1-N',grade:'FP180',width:'Narrow',demand:[800,820,840,0,900,880,920,910],qi:[600,600,580,0,700,680,720,710],nqi:[150,150,140,0,170,160,180,175],supply:[400,400,450,0,500,480,520,510],wos:[3.2,3.1,3.4,0,3.8,3.6,4.0,3.9]},
+  {sku:'FP220-PT2-M',grade:'FP220',width:'Medium',demand:[650,670,660,0,720,710,740,730],qi:[480,480,470,0,550,540,560,550],nqi:[120,120,115,0,135,130,140,138],supply:[320,320,350,0,380,370,400,390],wos:[2.8,2.7,2.9,0,3.2,3.1,3.4,3.3]},
+  {sku:'FP280-N-W',grade:'FP280',width:'Wide',demand:[400,410,405,0,450,440,460,455],qi:[250,250,245,0,290,280,300,295],nqi:[80,80,78,0,95,90,98,96],supply:[200,200,220,0,250,240,260,255],wos:[2.1,2.0,2.2,0,2.5,2.4,2.6,2.5]},
+];
+
+const NETTING_GA = [
+  {sku:'AC-HR180-N',customer:'AutoCorp',grade:'A-HR180',width:'Narrow',demand:[700,720,710,0,780,760,800,790],qi:[520,520,510,0,600,580,620,610],nqi:[110,110,108,0,125,120,130,128],supply:[350,350,380,0,420,400,440,430]},
+  {sku:'ST-CR220-W',customer:'SteelTech',grade:'B-CR220',width:'Wide',demand:[520,530,525,0,580,570,595,588],qi:[380,380,375,0,440,430,450,445],nqi:[90,90,88,0,105,100,110,108],supply:[260,260,280,0,310,300,325,318]},
+  {sku:'MW-DP600-M',customer:'MetalWorks',grade:'PR-DP600',width:'Medium',demand:[900,920,910,0,1000,980,1020,1010],qi:[680,680,670,0,780,760,800,790],nqi:[140,140,138,0,160,155,165,162],supply:[450,450,490,0,540,520,560,550]},
+];
+
+// ──────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────
+let currentPage = 'demand';
+let demandView = 'GA';
+let invView = 'Ford';
+let nettingView = 'Ford';
+let adminMode = false;
+let activeSupplier = 0;
+let drawerOpen = false;
+
+// ──────────────────────────────────────────────────────────
+// LOGIN
+// ──────────────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  const err = document.getElementById('login-error');
+  const spinner = document.getElementById('login-spinner');
+  const btn = document.getElementById('login-btn');
+
+  if (!u || !p) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+  spinner.classList.add('show');
+  btn.disabled = true;
+
+  setTimeout(() => {
+    spinner.classList.remove('show');
+    btn.disabled = false;
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-app').classList.add('active');
+    showPage('demand');
+  }, 900);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('screen-login').classList.contains('active')) doLogin();
+});
+
+function doLogout() {
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+}
+
+// ──────────────────────────────────────────────────────────
+// NAV
+// ──────────────────────────────────────────────────────────
+const PAGE_TITLES = {
+  demand: 'Demand Management',
+  inventory: 'Inventory',
+  supply: 'Supply',
+  netting: 'Netting Engine',
+};
+
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page-body').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.remove('hidden');
+  document.getElementById('nav-' + page).classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page];
+
+  if (page === 'demand') renderDemand();
+  if (page === 'inventory') renderInventory();
+  if (page === 'supply') renderSupply();
+  if (page === 'netting') renderNetting();
+}
+
+// ──────────────────────────────────────────────────────────
+// DEMAND
+// ──────────────────────────────────────────────────────────
+function setDemandView(v, btn) {
+  demandView = v;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('demand-filters-ga').classList.toggle('hidden', v !== 'GA');
+  document.getElementById('demand-filters-ford').classList.toggle('hidden', v !== 'Ford');
+  renderDemand();
+}
+
+function resetDemandFilters() {
+  document.querySelectorAll('#demand-filters-ga select, #demand-filters-ford select').forEach(s => s.selectedIndex = 0);
+}
+
+function toggleAdminMode() {
+  adminMode = document.getElementById('admin-mode-check').checked;
+  document.getElementById('admin-legend').classList.toggle('hidden', !adminMode);
+  renderDemand();
+}
+
+function renderDemand() {
+  const isGA = demandView === 'GA';
+  const rows = isGA ? DEMAND_GA : DEMAND_FORD;
+  const fixedCols = isGA
+    ? ['Customer','Grade','Width Group','CM Plant']
+    : ['Grade','PRETREAT','Width Group','Alloy Spec GR'];
+
+  document.getElementById('demand-table-title').textContent = `${demandView} Weekly Demand`;
+
+  // Group header
+  const gHead = document.getElementById('demand-thead-group');
+  gHead.innerHTML = '';
+  fixedCols.forEach((_, i) => {
+    const th = document.createElement('th');
+    if (i === 0) { th.colSpan = fixedCols.length; th.style.background = '#EBF0F8'; th.style.borderBottom = '1px solid #C7D4E8'; }
+    else { th.style.display = 'none'; }
+    gHead.appendChild(th);
+  });
+  const actualCount = WEEKS.filter(w => w.actual).length;
+  const forecastCount = WEEKS.filter(w => !w.actual).length;
+  const thA = Object.assign(document.createElement('th'), {colSpan: actualCount, textContent: '▶ ACTUAL WEEKS', className: 'week-actual center'});
+  const thF = Object.assign(document.createElement('th'), {colSpan: forecastCount, textContent: '▶ FORECAST WEEKS', className: 'week-forecast center'});
+  gHead.appendChild(thA); gHead.appendChild(thF);
+
+  // Col header
+  const cHead = document.getElementById('demand-thead-cols');
+  cHead.innerHTML = '';
+  fixedCols.forEach(c => {
+    const th = document.createElement('th'); th.textContent = c; cHead.appendChild(th);
+  });
+  WEEKS.forEach(w => {
+    const th = document.createElement('th');
+    th.className = w.actual ? 'week-actual center' : (adminMode ? 'week-input center' : 'week-forecast center');
+    th.innerHTML = `<div>${w.label}</div><div style="font-weight:400;color:#94A3B8;font-size:9px">${w.date}</div>`;
+    cHead.appendChild(th);
+  });
+
+  // Body
+  const tbody = document.getElementById('demand-tbody');
+  tbody.innerHTML = '';
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    const cellVals = isGA
+      ? [row.customer, row.grade, row.width, row.plant]
+      : [row.grade, row.pretreat, row.width, row.alloy];
+    cellVals.forEach(v => {
+      const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    });
+    WEEKS.forEach((w, wi) => {
+      const td = document.createElement('td');
+      td.className = 'mono';
+      if (!w.actual && adminMode) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.className = 'week-input-cell';
+        inp.value = row.vals[wi] || '';
+        inp.placeholder = '–';
+        td.appendChild(inp);
+      } else {
+        const v = row.vals[wi];
+        td.textContent = v ? v.toLocaleString() : '–';
+        if (!v && w.actual) { td.textContent = '–'; td.style.color = '#CBD5E0'; }
+      }
+      td.style.background = w.actual ? '#F0FDF4' : (adminMode ? '#FFFBEB' : '#EFF6FF');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// ──────────────────────────────────────────────────────────
+// INVENTORY
+// ──────────────────────────────────────────────────────────
+const INV_SUBCATS = {all:['All Sub Categories'],FG:['All','WIP','Ready'],PCC:['All','WIP','Non-WIP'],HB:['All','Allocated','Proportionally Allocated']};
+
+function updateSubcat() {
+  const cat = document.getElementById('inv-cat-filter').value;
+  const sub = document.getElementById('inv-subcat-filter');
+  sub.innerHTML = '';
+  (INV_SUBCATS[cat] || INV_SUBCATS.all).forEach(opt => {
+    const o = document.createElement('option'); o.textContent = opt; sub.appendChild(o);
+  });
+}
+
+function setInvView(v, btn) {
+  invView = v;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
+
+function catBadge(cat, subcat) {
+  const cls = cat === 'FG' ? 'cat-fg' : cat === 'PCC' ? 'cat-pcc' : 'cat-hb';
+  let hbCls = '';
+  if (cat === 'HB') {
+    if (subcat.includes('Prop')) hbCls = ' hb-prop';
+    else if (subcat.includes('Non')) hbCls = ' hb-non';
+    else hbCls = ' hb-allocated';
+  }
+  return `<span class="badge ${cls}${hbCls}" style="font-size:9px">${cat}</span> <span style="font-size:11px">${subcat}</span>`;
+}
+
+function renderInventory() {
+  document.getElementById('inv-table-title').textContent = invView + ' Inventory View';
+  const wrapper = document.getElementById('inv-table-wrapper');
+
+  if (invView === 'Combined') {
+    wrapper.innerHTML = `<table class="data-table">
+      <thead><tr>
+        <th>SKU / Product</th><th>Customer</th><th>Alloy / Grade</th><th>Width Group</th>
+        <th>Category</th><th>Sub Category</th>
+        <th class="center" style="background:#EBF4FF;color:#1E40AF">Ford Qty (MT)</th>
+        <th class="center" style="background:#F0FDF4;color:#065F46">GA Qty (MT)</th>
+      </tr></thead>
+      <tbody>${INV_COMBINED.map(r => {
+        const cls = r.cat === 'HB' ? (r.subcat.includes('Prop') ? 'hb-prop' : r.subcat.includes('Non') ? 'hb-non' : 'hb-allocated') : '';
+        const catCls = r.cat === 'FG' ? 'cat-fg' : r.cat === 'PCC' ? 'cat-pcc' : 'cat-hb';
+        return `<tr>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${r.sku}</td>
+          <td>${r.customer}</td><td>${r.alloy}</td><td>${r.width}</td>
+          <td><span class="badge ${catCls}" style="font-size:9px">${r.cat}</span></td>
+          <td><span class="badge ${cls}" style="font-size:9px">${r.subcat}</span></td>
+          <td class="mono" style="background:#EBF4FF;text-align:right">${r.ford ? r.ford.toLocaleString() : '–'}</td>
+          <td class="mono" style="background:#F0FDF4;text-align:right">${r.ga ? r.ga.toLocaleString() : '–'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+    return;
+  }
+
+  const data = invView === 'Ford' ? INV_FORD : INV_GA;
+  let html = `<table class="data-table"><thead><tr>
+    <th style="width:32px"></th><th>SKU / Product</th>
+    <th>Category</th><th>Sub Category</th>
+    <th class="center">Qty (MT)</th>
+  </tr></thead><tbody>`;
+
+  data.forEach((grp, gi) => {
+    html += `<tr class="group-header" onclick="toggleGroup(${gi})">
+      <td><span class="expand-btn" id="expand-${gi}">+</span></td>
+      <td colspan="3" style="font-weight:700;color:var(--navy)">${grp.group}</td>
+      <td class="mono" style="text-align:right;font-weight:700">${grp.children.reduce((a,c)=>a+c.qty,0).toLocaleString()}</td>
+    </tr>`;
+    grp.children.forEach(child => {
+      const catCls = child.cat === 'FG' ? 'cat-fg' : child.cat === 'PCC' ? 'cat-pcc' : 'cat-hb';
+      const hbCls = child.cat === 'HB' ? (child.subcat.includes('Prop') ? 'hb-prop' : child.subcat.includes('Non A') ? 'hb-non' : 'hb-allocated') : '';
+      html += `<tr class="child-row" data-group="${gi}">
+        <td></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;padding-left:32px">${child.sku}</td>
+        <td><span class="badge ${catCls}" style="font-size:9px">${child.cat}</span></td>
+        <td><span class="badge ${hbCls || catCls}" style="font-size:9px">${child.subcat}</span></td>
+        <td class="mono">${child.qty.toLocaleString()}</td>
+      </tr>`;
+    });
+  });
+  html += '</tbody></table>';
+  wrapper.innerHTML = html;
+}
+
+function toggleGroup(gi) {
+  const rows = document.querySelectorAll(`tr[data-group="${gi}"]`);
+  const btn = document.getElementById(`expand-${gi}`);
+  const anyExpanded = rows[0] && rows[0].classList.contains('expanded');
+  rows.forEach(r => r.classList.toggle('expanded', !anyExpanded));
+  if (btn) btn.textContent = anyExpanded ? '+' : '−';
+}
+
+// ──────────────────────────────────────────────────────────
+// SUPPLY
+// ──────────────────────────────────────────────────────────
+function renderSupply() {
+  // Supplier list
+  const list = document.getElementById('supplier-list');
+  list.innerHTML = SUPPLIERS.map((s,i) => `
+    <div class="supplier-item ${i===activeSupplier?'active':''}" onclick="selectSupplier(${i})">
+      ${s.name}
+      <span class="supplier-status" style="background:var(--${s.status})"></span>
+    </div>
+  `).join('');
+
+  // Table
+  const gHead = document.getElementById('supply-thead-group');
+  gHead.innerHTML = '';
+  const fixedCols = ['Grade','Gauge','Width','Wdt Grp','Description'];
+  const fieldCols = ['Wk Prod','OSW Arrive','Ford %','Apprvd %','Qual Conf','Supply Pts'];
+  const computedCols = ['Ford Avail','GA Avail'];
+
+  // Group row
+  const thFixed = document.createElement('th');
+  thFixed.colSpan = fixedCols.length; thFixed.textContent = 'SKU Information'; thFixed.style.background = '#EBF0F8';
+  gHead.appendChild(thFixed);
+  WEEKS.forEach(w => {
+    const thW = document.createElement('th');
+    thW.colSpan = fieldCols.length;
+    thW.className = 'week-input center';
+    thW.textContent = `${w.label} · ${w.date}`;
+    gHead.appendChild(thW);
+  });
+  const thComp = document.createElement('th');
+  thComp.colSpan = computedCols.length;
+  thComp.style.background = '#F0FDF4'; thComp.style.color = '#065F46';
+  thComp.textContent = 'Computed';
+  gHead.appendChild(thComp);
+
+  // Col header
+  const cHead = document.getElementById('supply-thead-cols');
+  cHead.innerHTML = '';
+  fixedCols.forEach(c => {
+    const th = document.createElement('th'); th.textContent = c; cHead.appendChild(th);
+  });
+  WEEKS.forEach(() => {
+    fieldCols.forEach(f => {
+      const th = document.createElement('th'); th.textContent = f; th.className = 'week-input'; cHead.appendChild(th);
+    });
+  });
+  computedCols.forEach(c => {
+    const th = document.createElement('th');
+    th.textContent = c; th.style.background = '#F0FDF4'; th.style.color = '#065F46'; cHead.appendChild(th);
+  });
+
+  // Body
+  const tbody = document.getElementById('supply-tbody');
+  tbody.innerHTML = '';
+  SUPPLY_ROWS.forEach(row => {
+    const tr = document.createElement('tr');
+    [row.grade, row.gauge, row.width, row.wg, row.desc].forEach(v => {
+      const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    });
+    WEEKS.forEach((w, wi) => {
+      const fields = [row.prod[wi], row.osw[wi], row.ford_pct[wi]+'%', row.appr[wi]+'%',
+        `<span class="${row.qconf[wi]>94?'conf-high':row.qconf[wi]>90?'conf-mid':'conf-low'}">${row.qconf[wi]}%</span>`,
+        `<span class="${row.sconf[wi]>=4.5?'conf-high':row.sconf[wi]>=4.0?'conf-mid':'conf-low'}">${row.sconf[wi]}</span>`];
+      fields.forEach((f, fi) => {
+        const td = document.createElement('td');
+        td.style.background = '#FFFBEB';
+        if (fi < 4) {
+          const inp = document.createElement('input');
+          inp.type = fi < 2 ? 'number' : 'text';
+          inp.className = 'week-input-cell';
+          inp.value = fi < 2 ? (fi === 0 ? row.prod[wi] : row.osw[wi]) : (fi === 2 ? row.ford_pct[wi]+'%' : row.appr[wi]+'%');
+          td.appendChild(inp);
+        } else { td.innerHTML = f; td.className = 'center'; }
+        tr.appendChild(td);
+      });
+    });
+    // Computed
+    const fordAvail = Math.round(row.prod[0] * row.ford_pct[0] / 100);
+    const gaAvail = row.prod[0] - fordAvail;
+    [fordAvail, gaAvail].forEach(v => {
+      const td = document.createElement('td');
+      td.className = 'mono'; td.textContent = v.toLocaleString();
+      td.style.background = '#F0FDF4'; td.style.fontWeight = '600'; td.style.color = '#065F46';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('supply-table-title').textContent = `${SUPPLIERS[activeSupplier].name} — Weekly Supply Schedule`;
+}
+
+function selectSupplier(i) {
+  activeSupplier = i;
+  document.querySelectorAll('.supplier-item').forEach((el,idx) => el.classList.toggle('active', idx===i));
+  document.getElementById('supply-table-title').textContent = `${SUPPLIERS[i].name} — Weekly Supply Schedule`;
+}
+
+// ──────────────────────────────────────────────────────────
+// NETTING
+// ──────────────────────────────────────────────────────────
+function setNettingView(v, btn) {
+  nettingView = v;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('kpi-weeks-supply').style.opacity = v === 'Ford' ? '1' : '0.35';
+  closeDrawer();
+  renderNetting();
+}
+
+function netClass(net) {
+  if (net < -200) return 'net-shortage';
+  if (net < 0) return 'net-risk';
+  return 'net-surplus';
+}
+
+function renderNetting() {
+  const isFord = nettingView === 'Ford';
+  const isGA = nettingView === 'GA';
+  const rows = isFord ? NETTING_FORD : (isGA ? NETTING_GA : [...NETTING_FORD, ...NETTING_GA]);
+
+  document.getElementById('netting-table-title').textContent = nettingView + ' Netting Engine';
+
+  const gHead = document.getElementById('netting-thead-group');
+  const cHead = document.getElementById('netting-thead-cols');
+  gHead.innerHTML = ''; cHead.innerHTML = '';
+
+  const fixedCols = isFord ? ['SKU','Grade','Width']
+    : isGA ? ['SKU','Customer','Grade','Width']
+    : ['SKU','Grade','Width'];
+
+  fixedCols.forEach(c => {
+    const th1 = document.createElement('th'); gHead.appendChild(th1);
+    const th2 = document.createElement('th'); th2.textContent = c; cHead.appendChild(th2);
+  });
+  WEEKS.forEach(w => {
+    const wFields = isFord ? ['Dem','QI','NQI','Sup','Net','WoS'] : ['Dem','QI','NQI','Sup','Net'];
+    const thG = document.createElement('th');
+    thG.colSpan = wFields.length;
+    thG.className = w.actual ? 'week-actual center' : 'week-forecast center';
+    thG.textContent = `${w.label} · ${w.date}`;
+    gHead.appendChild(thG);
+    wFields.forEach(f => {
+      const th = document.createElement('th');
+      th.className = w.actual ? 'week-actual' : 'week-forecast';
+      th.textContent = f; cHead.appendChild(th);
+    });
+  });
+
+  const tbody = document.getElementById('netting-tbody');
+  tbody.innerHTML = '';
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = 'group-header';
+    tr.onclick = () => openDrawer(row.sku || row.grade);
+
+    const fixedVals = isFord ? [row.sku, row.grade, row.width]
+      : isGA ? [row.sku, row.customer, row.grade, row.width]
+      : [row.sku || row.grade, row.grade, row.width];
+    fixedVals.forEach((v,i) => {
+      const td = document.createElement('td');
+      if (i === 0) {
+        td.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);cursor:pointer;">${v}</span>`;
+      } else td.textContent = v;
+      tr.appendChild(td);
+    });
+
+    WEEKS.forEach((w, wi) => {
+      const dem = row.demand[wi] || 0;
+      const qi = row.qi[wi] || 0;
+      const nqi = row.nqi[wi] || 0;
+      const sup = row.supply[wi] || 0;
+      const net = (qi + sup) - dem;
+      const wos = row.wos ? row.wos[wi] : null;
+      const netC = netClass(net);
+
+      const vals = isFord ? [dem, qi, nqi, sup, net, wos] : [dem, qi, nqi, sup, net];
+      vals.forEach((v, vi) => {
+        const td = document.createElement('td');
+        td.className = 'mono';
+        if (v === null) { td.textContent = '–'; td.style.color = '#CBD5E0'; tr.appendChild(td); return; }
+        if (!w.actual && wi === 3) { td.textContent = '–'; td.style.color = '#CBD5E0'; tr.appendChild(td); return; }
+        const displayV = vi === 5 ? (v ? v.toFixed(1) : '–') : (v ? Math.abs(v).toLocaleString() : '–');
+        const prefix = vi === 4 && v < 0 ? '−' : '';
+        td.textContent = prefix + displayV;
+        if (vi === 4) td.className = `mono ${netC}`;
+        tr.appendChild(td);
+      });
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function openDrawer(sku) {
+  document.getElementById('drawer-sku-title').textContent = `SKU: ${sku}`;
+  document.getElementById('netting-drawer').classList.add('open');
+  drawerOpen = true;
+}
+function closeDrawer() {
+  document.getElementById('netting-drawer').classList.remove('open');
+  drawerOpen = false;
+}
+
+// ──────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Pre-render filters GA
+  document.getElementById('demand-filters-ga').classList.remove('hidden');
+  document.getElementById('demand-filters-ford').classList.add('hidden');
+});
+</script>
+</body>
+</html>
