@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novelis Supply Chain Control Tower</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Novelis Brand Colors */
+  --novelis-green:  #78BE20;
+  --novelis-green2: #5A9A10;
+  --novelis-green-bg: #F1F8E4;
+  --navy:        #162447;
+  --navy-mid:    #1E3260;
+  --navy-light:  #243B6E;
+  --blue:        #78BE20;
+  --blue-bright: #5A9A10;
+  --blue-light:  #F1F8E4;
+  --accent:      #162447;
+  --accent-light:#EEF2FF;
+  --slate:       #475569;
+  --border:      #E2E8F0;
+  --bg:          #F5F7FA;
+  --white:       #FFFFFF;
+  --red:         #DC2626;
+  --red-bg:      #FEF2F2;
+  --amber:       #D97706;
+  --amber-bg:    #FFFBEB;
+  --green:       #78BE20;
+  --green-bg:    #F1F8E4;
+  --teal:        #059669;
+  --teal-bg:     #ECFDF5;
+  --text:        #0F172A;
+  --text-mid:    #475569;
+  --text-light:  #94A3B8;
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+  --shadow:      0 4px 12px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.05);
+  --radius:      8px;
+  --radius-lg:   12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;overflow:hidden;height:100vh;}
+
+/* SCREENS */
+.screen{display:none;} .screen.active{display:flex;}
+
+/* LOGIN */
+#screen-login{height:100vh;align-items:center;justify-content:center;background:linear-gradient(140deg,#0D1E3C 0%,#162447 50%,#0D1E3C 100%);position:relative;overflow:hidden;}
+#screen-login::before{content:'';position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(120,190,32,0.12) 0%,transparent 65%);top:-150px;right:-100px;pointer-events:none;}
+#screen-login::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(120,190,32,0.07) 0%,transparent 70%);bottom:-80px;left:-60px;pointer-events:none;}
+.login-card{background:#fff;border-radius:16px;padding:48px 44px;width:430px;box-shadow:0 30px 70px rgba(0,0,0,0.35);z-index:1;}
+.login-logo{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.login-logo-wordmark{font-size:32px;font-weight:900;color:var(--novelis-green);letter-spacing:-1px;line-height:1;font-family:'Source Sans 3',sans-serif;}
+.login-logo-sep{width:1px;height:36px;background:var(--border);}
+.login-logo-text{font-size:12px;font-weight:700;color:var(--navy);line-height:1.3;letter-spacing:-0.2px;}
+.login-logo-text span{display:block;font-weight:400;font-size:11px;color:var(--text-light);margin-top:2px;letter-spacing:0;}
+.login-heading{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--text-light);margin-bottom:24px;}
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--slate);margin-bottom:5px;letter-spacing:0.4px;text-transform:uppercase;}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:13px;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s;outline:none;}
+.form-input:focus{border-color:var(--novelis-green);box-shadow:0 0 0 3px rgba(120,190,32,0.12);}
+.form-forgot{display:flex;justify-content:flex-end;margin-top:-6px;margin-bottom:14px;}
+.form-forgot a{font-size:12px;color:var(--navy);text-decoration:none;font-weight:600;}
+.form-forgot a:hover{color:var(--novelis-green);}
+.btn-login{width:100%;padding:11px;background:var(--novelis-green);border:none;border-radius:var(--radius);color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(120,190,32,0.3);}
+.btn-login:hover{background:var(--novelis-green2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(120,190,32,0.4);}
+.login-error{background:var(--red-bg);border:1px solid #FCA5A5;border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--red);margin-bottom:14px;display:none;align-items:center;gap:8px;}
+.login-error.show{display:flex;}
+.spinner{display:none;}
+.spinner.show{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.login-footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--text-light);}
+
+/* APP SHELL */
+#screen-app{height:100vh;flex-direction:row;}
+
+/* SIDEBAR */
+.sidebar{width:228px;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.sidebar-brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px;}
+.sidebar-brand-wordmark{font-size:22px;font-weight:900;color:var(--novelis-green);letter-spacing:-0.5px;line-height:1;font-family:'Source Sans 3',sans-serif;}
+.sidebar-brand-sep{width:1px;height:28px;background:rgba(255,255,255,0.15);margin:0 2px;}
+.sidebar-brand-text{font-size:10.5px;font-weight:700;color:rgba(255,255,255,0.85);line-height:1.25;letter-spacing:-0.1px;}
+.sidebar-brand-text span{display:block;font-size:9px;font-weight:400;color:rgba(255,255,255,0.35);margin-top:2px;letter-spacing:0.3px;}
+.sidebar-nav{flex:1;padding:10px 0;overflow-y:auto;}
+.nav-section-label{font-size:9.5px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.28);text-transform:uppercase;padding:10px 16px 5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;color:rgba(255,255,255,0.52);cursor:pointer;font-size:12px;font-weight:600;transition:all .13s;border-left:2px solid transparent;}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;}
+.nav-item:hover{color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.04);}
+.nav-item.active{color:#fff;background:rgba(120,190,32,0.12);border-left-color:var(--novelis-green);}
+.nav-item .nav-badge{margin-left:auto;background:var(--novelis-green);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;}
+.sidebar-user{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px;}
+.user-avatar{width:30px;height:30px;background:var(--novelis-green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:10px;color:rgba(255,255,255,0.38);}
+
+/* MAIN */
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 22px;height:50px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--shadow-sm);}
+.topbar-left{display:flex;align-items:center;gap:8px;}
+.topbar-title{font-size:14px;font-weight:800;color:var(--navy);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.topbar-badge{padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;background:var(--novelis-green-bg);color:var(--novelis-green2);}
+.admin-pill{padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;display:none;}
+.admin-pill.show{display:inline-flex;align-items:center;gap:5px;}
+
+/* PAGE BODY */
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 22px;}
+.page-body::-webkit-scrollbar{width:4px;}
+.page-body::-webkit-scrollbar-thumb{background:#CBD5E0;border-radius:2px;}
+
+/* TOGGLE GROUP */
+.toggle-group{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:3px;gap:2px;}
+.toggle-btn{padding:5px 15px;border:none;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--text-mid);background:transparent;}
+.toggle-btn.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);}
+.toggle-btn:not(.active):hover{color:var(--navy);background:rgba(255,255,255,0.6);}
+
+/* FILTER CARD */
+.filter-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;box-shadow:var(--shadow-sm);margin-bottom:14px;}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.filter-item{display:flex;flex-direction:column;gap:3px;min-width:110px;}
+.filter-label{font-size:9.5px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;}
+.filter-select,.filter-input{padding:5px 9px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;color:var(--text);background:#fff;outline:none;transition:border-color .15s;cursor:pointer;}
+.filter-select:focus,.filter-input:focus{border-color:var(--novelis-green);box-shadow:0 0 0 2px rgba(120,190,32,0.12);}
+
+/* BUTTONS */
+.btn{padding:5px 13px;border-radius:6px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;border:none;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text-mid);}
+.btn-outline:hover{border-color:var(--novelis-green);color:var(--novelis-green2);background:var(--novelis-green-bg);}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(22,36,71,0.25);}
+.btn-primary:hover{background:var(--navy-mid);}
+.btn-danger{background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(220,38,38,0.25);}
+.btn-danger:hover{background:#B91C1C;}
+.btn-success{background:var(--novelis-green);color:#fff;box-shadow:0 2px 6px rgba(120,190,32,0.25);}
+.btn-success:hover{background:var(--novelis-green2);}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.btn svg{width:12px;height:12px;}
+
+/* KPI CARDS */
+.kpi-row{display:grid;gap:10px;margin-bottom:14px;}
+.kpi-row-5{grid-template-columns:repeat(5,1fr);}
+.kpi-row-6{grid-template-columns:repeat(6,1fr);}
+.kpi-row-7{grid-template-columns:repeat(7,1fr);}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 15px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.kpi-card:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--navy-light));}
+.kpi-card.green::before{background:linear-gradient(90deg,var(--novelis-green),#A8D84A);}
+.kpi-card.teal::before{background:linear-gradient(90deg,#059669,#34D399);}
+.kpi-card.amber::before{background:linear-gradient(90deg,#D97706,#FBBF24);}
+.kpi-card.red::before{background:linear-gradient(90deg,#DC2626,#F87171);}
+.kpi-card.purple::before{background:linear-gradient(90deg,#7C3AED,#A78BFA);}
+.kpi-card.navy::before{background:linear-gradient(90deg,var(--navy),var(--navy-light));}
+.kpi-label{font-size:9.5px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px;}
+.kpi-value{font-size:21px;font-weight:800;color:var(--navy);font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:3px;}
+.kpi-sub{font-size:10px;color:var(--text-light);}
+
+/* TABLE */
+.table-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:14px;}
+.table-card-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#fff;}
+.table-card-title{font-size:12px;font-weight:800;color:var(--navy);}
+.table-scroll{overflow-x:auto;}
+.table-scroll::-webkit-scrollbar{height:4px;}
+.table-scroll::-webkit-scrollbar-thumb{background:#CBD5E0;border-radius:2px;}
+
+table.data-table{width:100%;border-collapse:collapse;font-size:12px;}
+table.data-table thead{position:sticky;top:0;z-index:5;}
+table.data-table thead tr{background:var(--bg);}
+table.data-table thead tr.group-row{background:#EBF0F8;}
+table.data-table th{padding:7px 11px;text-align:left;font-size:9.5px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+table.data-table th.week-actual{background:#F0FDF4;color:#065F46;}
+table.data-table th.week-forecast{background:#EFF6FF;color:#1E40AF;}
+table.data-table th.week-input{background:#FFFBEB;color:#92400E;}
+table.data-table th.center{text-align:center;}
+table.data-table td{padding:7px 11px;border-bottom:1px solid #F1F5F9;color:var(--text);white-space:nowrap;}
+table.data-table td.mono{font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;}
+table.data-table td.center{text-align:center;}
+table.data-table tbody tr:hover{background:#F6FBF0;}
+table.data-table tbody tr.group-header{background:#FAFBFF;cursor:pointer;font-weight:700;}
+table.data-table tbody tr.group-header:hover{background:#EFF8E0;}
+table.data-table tbody tr.child-row{display:none;}
+table.data-table tbody tr.child-row.expanded{display:table-row;}
+table.data-table tbody tr.child-row td{background:#FAFCFF;font-size:11.5px;}
+table.data-table tbody tr.child-row td:first-child{padding-left:0;}
+
+/* Ford admin row */
+table.data-table tr.ford-admin-row td{background:#F1F8E4;font-weight:700;}
+table.data-table tr.ford-admin-row td:first-child{font-size:10px;color:var(--novelis-green2);font-weight:700;text-transform:uppercase;letter-spacing:0.4px;}
+
+.expand-btn{width:17px;height:17px;border-radius:4px;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:all .15s;color:var(--text-mid);margin-right:5px;font-weight:800;}
+.expand-btn:hover{border-color:var(--novelis-green);color:var(--novelis-green);background:var(--novelis-green-bg);}
+
+.week-input-cell{width:68px;padding:3px 5px;border:1px solid var(--border);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;background:#fff;color:var(--text);transition:border-color .15s;}
+.week-input-cell:focus{outline:none;border-color:var(--novelis-green);background:var(--novelis-green-bg);}
+.week-input-cell.valid{border-color:var(--novelis-green);background:var(--novelis-green-bg);}
+.week-input-cell.invalid{border-color:var(--red);background:var(--red-bg);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;}
+.badge-blue{background:var(--accent-light);color:var(--accent);}
+.badge-green{background:var(--green-bg);color:var(--green);}
+.badge-red{background:var(--red-bg);color:var(--red);}
+.badge-amber{background:var(--amber-bg);color:var(--amber);}
+.badge-grey{background:#F1F5F9;color:var(--slate);}
+.badge-purple{background:#F5F3FF;color:#7C3AED;}
+.cat-fg{background:#EFF6FF;color:#1E40AF;}
+.cat-pcc{background:#F0FDF4;color:#065F46;}
+.cat-hb{background:#FDF4FF;color:#6B21A8;}
+.hb-allocated{background:#EDE9FE;color:#5B21B6;}
+.hb-prop{background:#FEF3C7;color:#92400E;}
+.hb-non{background:#F1F5F9;color:#475569;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.dot-amber{background:var(--amber);}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.flex{display:flex;} .items-center{align-items:center;} .gap-2{gap:8px;} .gap-3{gap:12px;}
+.hidden{display:none!important;}
+
+/* SUPPLY */
+.supply-layout{display:flex;gap:14px;height:calc(100vh - 50px - 36px);}
+.supplier-panel{width:175px;flex-shrink:0;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;overflow:hidden;}
+.supplier-panel-header{padding:10px 13px;border-bottom:1px solid var(--border);font-size:10px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.5px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;}
+.supplier-list{flex:1;overflow-y:auto;padding:5px;}
+.supplier-list::-webkit-scrollbar{width:3px;}
+.supplier-list::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:2px;}
+.supplier-item{padding:7px 9px;border-radius:6px;cursor:pointer;transition:all .12s;font-size:11.5px;color:var(--text-mid);display:flex;align-items:center;justify-content:space-between;}
+.supplier-item:hover{background:var(--accent-light);color:var(--accent);}
+.supplier-item.active{background:var(--navy);color:#fff;font-weight:700;}
+.supplier-item .s-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.supply-main{flex:1;display:flex;flex-direction:column;overflow:hidden;gap:10px;}
+.upload-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.upload-area{flex:1;border:2px dashed var(--border);border-radius:var(--radius);padding:10px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s;}
+.upload-area:hover{border-color:var(--accent);background:var(--accent-light);}
+.upload-area svg{width:22px;height:22px;color:var(--accent);flex-shrink:0;}
+.upload-area-text{font-size:12px;color:var(--text-mid);}
+.upload-area-text strong{display:block;color:var(--navy);font-weight:700;}
+.upload-status{flex-shrink:0;padding:9px 13px;background:var(--green-bg);border:1px solid #A7F3D0;border-radius:var(--radius);font-size:11px;color:var(--green);text-align:center;}
+.upload-status strong{display:block;font-size:12px;margin-bottom:1px;}
+
+/* NETTING */
+.netting-layout{display:flex;gap:0;position:relative;overflow:hidden;}
+.netting-main{flex:1;overflow:hidden;}
+.netting-drawer{width:0;overflow:hidden;transition:width .25s ease;flex-shrink:0;background:#fff;border-left:1px solid var(--border);box-shadow:-4px 0 16px rgba(0,0,0,0.06);}
+.netting-drawer.open{width:340px;}
+.drawer-inner{width:340px;padding:16px;overflow-y:auto;height:100%;}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.drawer-title{font-size:13px;font-weight:800;color:var(--navy);}
+.drawer-close{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--text-mid);transition:all .15s;}
+.drawer-close:hover{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.drawer-section{margin-bottom:14px;}
+.drawer-section-title{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-light);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.waterfall-bar{height:20px;border-radius:4px;margin-bottom:3px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:700;color:#fff;}
+.drawer-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #F1F5F9;}
+.drawer-row:last-child{border-bottom:none;}
+.drawer-row-label{font-size:11px;color:var(--text-mid);}
+.drawer-row-value{font-size:11px;font-weight:700;color:var(--navy);font-family:'JetBrains Mono',monospace;}
+
+/* NET CELLS */
+.net-surplus{background:#D1FAE5;color:#065F46;font-weight:700;}
+.net-risk{background:#FEF3C7;color:#92400E;font-weight:700;}
+.net-shortage{background:#FEE2E2;color:#991B1B;font-weight:700;}
+
+/* PAGINATION */
+.pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-top:1px solid var(--border);background:var(--bg);font-size:11px;color:var(--text-light);}
+.pagination-btns{display:flex;gap:4px;}
+.page-btn{padding:3px 9px;border:1px solid var(--border);border-radius:5px;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--text-mid);transition:all .12s;}
+.page-btn:hover{border-color:var(--accent);color:var(--accent);}
+.page-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* SUPPLY TABS */
+.supply-tab{padding:5px 14px;border:none;border-bottom:2px solid transparent;background:transparent;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--text-light);transition:all .15s;margin-bottom:-1px;}
+.supply-tab.active{color:var(--navy);border-bottom-color:var(--novelis-green);}
+.supply-tab:hover:not(.active){color:var(--navy);}
+
+/* DEMAND ADMIN UPLOAD BAR */
+.demand-upload-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--amber-bg);border:1px solid #FDE68A;border-radius:var(--radius);margin-bottom:10px;font-size:11.5px;color:#92400E;}
+.demand-upload-bar strong{font-weight:700;}
+.demand-upload-bar.hidden{display:none;}
+.demand-edit-controls{display:flex;align-items:center;gap:6px;margin-left:auto;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,26,46,0.5);z-index:100;display:flex;align-items:center;justify-content:center;display:none;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:var(--radius-lg);width:520px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.25);}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:14px;font-weight:800;color:var(--navy);}
+.modal-body{padding:20px;overflow-y:auto;flex:1;}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+
+/* SKU DRILL MODAL TABLE */
+.drill-table{width:100%;border-collapse:collapse;font-size:12px;}
+.drill-table th{padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;}
+.drill-table td{padding:6px 10px;border-bottom:1px solid #F1F5F9;white-space:nowrap;}
+.drill-table th.act{background:#F0FDF4;color:#065F46;}
+.drill-table th.fct{background:#EFF6FF;color:#1E40AF;}
+.drill-table td.mono{font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;}
+.drill-table td.act-cell{background:#F0FDF4;}
+.drill-table td.fct-cell{background:#EFF6FF;}
+
+/* ALLOCATION */
+.alloc-input{padding:4px 7px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:12px;color:var(--text);background:#fff;width:100%;min-width:70px;}
+.alloc-input:focus{outline:none;border-color:var(--accent);}
+
+/* NETTING vertical sections */
+.netting-section-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden;}
+.netting-section-header{padding:9px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.netting-section-title{font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.5px;}
+
+/* CONF */
+.conf-high{color:var(--green);font-weight:700;}
+.conf-mid{color:var(--amber);font-weight:700;}
+.conf-low{color:var(--red);font-weight:700;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeIn .2s ease;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ═══════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-wordmark">Novelis</div>
+      <div class="login-logo-sep"></div>
+      <div class="login-logo-text">Supply Chain Control Tower <span>Enterprise Intelligence Platform</span></div>
+    </div>
+    <h2 class="login-heading">Sign in to your account</h2>
+    <p class="login-sub">Enter your credentials to access the control tower</p>
+    <div id="login-error" class="login-error">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Please enter username and password to continue.
+    </div>
+    <div class="form-group"><label class="form-label">Username / Email</label><input type="text" class="form-input" id="login-user" placeholder="you@novelis.com" value="admin@novelis.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="login-pass" placeholder="••••••••" value="password"></div>
+    <div class="form-forgot"><a href="#">Forgot password?</a></div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()"><span class="spinner" id="login-spinner"></span>Sign In</button>
+    <div class="login-footer">© 2026 Novelis Inc. · Supply Chain Control Tower v3.2</div>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ════════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-wordmark">Novelis</div>
+      <div class="sidebar-brand-sep"></div>
+      <div class="sidebar-brand-text">Control Tower <span>Supply Chain Suite</span></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Planning</div>
+      <div class="nav-item active" onclick="showPage('demand')" id="nav-demand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Demand Management
+      </div>
+      <div class="nav-item" onclick="showPage('inventory')" id="nav-inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Inventory
+      </div>
+      <div class="nav-item" onclick="showPage('supply')" id="nav-supply">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Supply
+      </div>
+      <div class="nav-section-label">Optimization</div>
+      <div class="nav-item" onclick="showPage('netting')" id="nav-netting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>Netting Engine
+      </div>
+      <div class="nav-item hidden" onclick="showPage('allocation')" id="nav-allocation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>Allocation
+        <span class="nav-badge">Admin</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Planning Manager</div></div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Demand Management</div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-pill" id="admin-pill">⚙ Admin Mode Active</div>
+        <span class="topbar-badge">FY2026 · Q1</span>
+        <div style="font-size:11px;color:var(--text-light);display:flex;align-items:center;gap:5px;"><span class="dot dot-green"></span>Live Data</div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-mid);cursor:pointer;">
+          <input type="checkbox" id="admin-mode-check" onchange="toggleAdminMode()" style="cursor:pointer;accent-color:var(--blue);"> Admin
+        </label>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: DEMAND ══════════════════════════════════ -->
+    <div id="page-demand" class="page-body fade-in">
+      <div class="section-header">
+        <div class="flex items-center gap-3">
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setDemandView('GA',this)">GA</button>
+            <button class="toggle-btn" onclick="setDemandView('Ford',this)">Ford</button>
+            <button class="toggle-btn" onclick="setDemandView('Combined',this)">Combined</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm" onclick="resetDemandFilters()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>Reset
+          </button>
+          <button class="btn btn-success btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>Export Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- GA Filters -->
+      <div id="demand-filters-ga" class="filter-card">
+        <div class="filter-row">
+          <div class="filter-item"><span class="filter-label">Customer</span><select class="filter-select"><option>All</option><option>AutoCorp</option><option>SteelTech</option><option>MetalWorks</option></select></div>
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All</option><option>A-HR180</option><option>B-CR220</option><option>PR-DP600</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option><option>Narrow</option><option>Medium</option><option>Wide</option></select></div>
+          <div class="filter-item"><span class="filter-label">CM Plant</span><select class="filter-select"><option>All Plants</option><option>Plant A</option><option>Plant B</option><option>Plant C</option></select></div>
+          <div class="filter-item"><span class="filter-label">Month</span><select class="filter-select"><option>Feb 2026</option><option>Mar 2026</option><option>Apr 2026</option></select></div>
+          <div class="filter-item"><span class="filter-label">Year</span><select class="filter-select"><option>2026</option><option>2025</option></select></div>
+          <div class="filter-item"><span class="filter-label">Demand Type</span><select class="filter-select"><option>All</option><option>Firm</option><option>Tentative</option><option>Forecast</option></select></div>
+        </div>
+      </div>
+      <!-- Ford Filters -->
+      <div id="demand-filters-ford" class="filter-card hidden">
+        <div class="filter-row">
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All</option><option>FP180</option><option>FP220</option><option>FP340</option></select></div>
+          <div class="filter-item"><span class="filter-label">PRETREAT</span><select class="filter-select"><option>All</option><option>PT1</option><option>PT2</option><option>None</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option><option>Narrow</option><option>Medium</option><option>Wide</option></select></div>
+          <div class="filter-item"><span class="filter-label">Alloy Specific GR</span><select class="filter-select"><option>All</option><option>5052-H32</option><option>6061-T6</option><option>3003-H14</option></select></div>
+          <div class="filter-item"><span class="filter-label">Month</span><select class="filter-select"><option>Feb 2026</option><option>Mar 2026</option></select></div>
+          <div class="filter-item"><span class="filter-label">Year</span><select class="filter-select"><option>2026</option><option>2025</option></select></div>
+          <div class="filter-item"><span class="filter-label">Demand Type</span><select class="filter-select"><option>All</option><option>Firm</option><option>Release</option><option>Forecast</option></select></div>
+        </div>
+      </div>
+
+      <!-- Admin Upload Bar (shown in admin mode for forecast) -->
+      <div id="demand-admin-bar" class="demand-upload-bar hidden">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <strong>Admin · Forecast Edit Mode:</strong> Upload Excel template or edit inline below.
+        <div class="demand-edit-controls">
+          <button class="btn btn-outline btn-sm" onclick="demandUpload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg>Upload Template
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>Download Template
+          </button>
+          <button class="btn btn-success btn-sm" id="demand-save-btn" onclick="saveDemandEdits()">Save Changes</button>
+          <button class="btn btn-outline btn-sm" onclick="cancelDemandEdits()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row kpi-row-5">
+        <div class="kpi-card"><div class="kpi-label">Total Demand</div><div class="kpi-value">84,320</div><div class="kpi-sub">MT · FY2026</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Total Actual</div><div class="kpi-value">61,480</div><div class="kpi-sub">MT · Delivered</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Total Forecast</div><div class="kpi-value">22,840</div><div class="kpi-sub">MT · Projected</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">3-Month Demand</div><div class="kpi-value">26,110</div><div class="kpi-sub">MT · Feb–Apr</div></div>
+        <div class="kpi-card navy"><div class="kpi-label">6-Month Demand</div><div class="kpi-value">51,920</div><div class="kpi-sub">MT · Feb–Jul</div></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title" id="demand-table-title">GA Weekly Demand</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text-light);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#DCFCE7;display:inline-block;"></span>Actual</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#DBEAFE;display:inline-block;"></span>Forecast</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="demand-table">
+            <thead>
+              <tr class="group-row" id="demand-thead-group"></tr>
+              <tr id="demand-thead-cols"></tr>
+            </thead>
+            <tbody id="demand-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="demand-pag-info">Showing 1–6 of 6 rows</span>
+          <div class="pagination-btns">
+            <button class="page-btn" onclick="changeDemandPage(-1)">‹ Prev</button>
+            <button class="page-btn active" id="demand-page-num">1</button>
+            <button class="page-btn" onclick="changeDemandPage(1)">Next ›</button>
+          </div>
+          <select class="filter-select" style="width:100px;padding:3px 7px;font-size:11px;" onchange="setDemandPageSize(this.value)">
+            <option value="50">50 / page</option><option value="25">25 / page</option><option value="10">10 / page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: INVENTORY ═══════════════════════════════ -->
+    <div id="page-inventory" class="page-body fade-in hidden">
+      <div class="section-header">
+        <div class="flex items-center gap-3">
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setInvView('Ford',this)">Ford</button>
+            <button class="toggle-btn" onclick="setInvView('GA',this)">GA</button>
+            <button class="toggle-btn" onclick="setInvView('Combined',this)">Combined</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm">Reset</button>
+          <button class="btn btn-success btn-sm">Export</button>
+        </div>
+      </div>
+      <div class="filter-card">
+        <div class="filter-row">
+          <div class="filter-item"><span class="filter-label">Category</span><select class="filter-select" id="inv-cat-filter" onchange="updateSubcat()"><option value="all">All</option><option value="FG">FG</option><option value="PCC">PCC</option><option value="HB">HB</option></select></div>
+          <div class="filter-item"><span class="filter-label">Sub Category</span><select class="filter-select" id="inv-subcat-filter"><option>All Sub Categories</option></select></div>
+          <div class="filter-item"><span class="filter-label">Grade</span><select class="filter-select"><option>All Grades</option><option>FP180</option><option>A-HR180</option></select></div>
+          <div class="filter-item"><span class="filter-label">Width Group</span><select class="filter-select"><option>All</option><option>Narrow</option><option>Medium</option><option>Wide</option></select></div>
+        </div>
+      </div>
+      <div class="kpi-row" style="grid-template-columns:repeat(7,1fr)">
+        <div class="kpi-card"><div class="kpi-label">Total Inventory</div><div class="kpi-value" style="font-size:18px">142,600</div><div class="kpi-sub">MT Total</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total FG</div><div class="kpi-value" style="font-size:18px">48,200</div><div class="kpi-sub">Finished Goods</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Total PCC</div><div class="kpi-value" style="font-size:18px">61,400</div><div class="kpi-sub">PCC Stock</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Total HB</div><div class="kpi-value" style="font-size:18px">33,000</div><div class="kpi-sub">Hot Band</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Total WIP</div><div class="kpi-value" style="font-size:18px">22,800</div><div class="kpi-sub">Work In Progress</div></div>
+        <div class="kpi-card"><div class="kpi-label">HB Allocated</div><div class="kpi-value" style="font-size:18px">18,500</div><div class="kpi-sub">Committed</div></div>
+        <div class="kpi-card red"><div class="kpi-label">HB Prop. Alloc.</div><div class="kpi-value" style="font-size:18px">9,200</div><div class="kpi-sub">Proportional</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title" id="inv-table-title">Ford Inventory View</div>
+          <div style="display:flex;gap:7px;font-size:11px;"><span class="badge cat-fg">FG</span><span class="badge cat-pcc">PCC</span><span class="badge cat-hb">HB</span></div>
+        </div>
+        <div class="table-scroll" id="inv-table-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SUPPLY ══════════════════════════════════ -->
+    <div id="page-supply" class="page-body fade-in hidden" style="padding:14px 18px;">
+      <div class="supply-layout">
+        <div class="supplier-panel">
+          <div class="supplier-panel-header">
+            Suppliers
+            <button class="btn btn-danger btn-sm" id="add-supplier-btn" style="display:none;padding:2px 7px;font-size:10px;" onclick="addSupplier()">+ Add</button>
+          </div>
+          <div class="supplier-list" id="supplier-list"></div>
+          <!-- Summary toggle in panel -->
+          <div style="padding:5px;border-top:1px solid var(--border);">
+            <div class="supplier-item" id="summary-panel-item" onclick="selectSummary()" style="background:transparent;font-weight:700;color:var(--text-mid);border-radius:6px;">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Summary
+              </span>
+              <span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;background:var(--novelis-green-bg);color:var(--novelis-green2);">All</span>
+            </div>
+          </div>
+        </div>
+        <div class="supply-main">
+          <div class="upload-card" id="supply-upload-card" style="display:none;">
+            <div class="upload-area" onclick="supplyUpload()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div class="upload-area-text"><strong>Upload Excel Template</strong>Click to upload · .xlsx files only</div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="white-space:nowrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="7 10 12 15 17 10"/></svg>Download Template
+            </button>
+            <div class="upload-status"><strong>✓ Last Upload</strong>Feb 17, 2026 · 14:32<br><span style="font-size:10px;">247 rows · OK</span></div>
+          </div>
+        <div class="table-card" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+            <div class="table-card-header">
+              <div class="table-card-title" id="supply-table-title">LOGAN — Weekly Supply Schedule</div>
+              <div class="flex gap-2">
+                <button class="btn btn-success btn-sm" id="supply-save-btn" style="display:none;" onclick="saveSupplyEdits()">Save Changes</button>
+              </div>
+            </div>
+            <!-- SCHEDULE VIEW -->
+            <div id="supply-schedule-view" style="flex:1;overflow:auto;display:flex;flex-direction:column;">
+              <div class="table-scroll" style="flex:1;overflow:auto;">
+                <table class="data-table" id="supply-table">
+                  <thead><tr id="supply-thead-group"></tr><tr id="supply-thead-cols"></tr></thead>
+                  <tbody id="supply-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <!-- SUMMARY VIEW (shown when Summary is active in supplier panel) -->
+            <div id="supply-summary-view" style="flex:1;overflow:auto;display:none;">
+              <div style="padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <div style="font-size:11px;font-weight:800;color:var(--navy);">SKU-wise Available Material — All Suppliers Combined</div>
+                <span class="badge" style="background:var(--novelis-green-bg);color:var(--novelis-green2);font-size:9px;">Ford Avail + GA Avail per Week · Auto-calculated</span>
+              </div>
+              <div class="table-scroll" style="overflow:auto;">
+                <table class="data-table" id="supply-summary-table"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: NETTING ═════════════════════════════════ -->
+    <div id="page-netting" class="page-body fade-in hidden" style="padding:14px 18px 0;">
+      <div class="netting-layout" style="height:100%;">
+        <div class="netting-main" id="netting-main" style="overflow-y:auto;padding-right:0;">
+          <div class="section-header" style="margin-bottom:10px;">
+            <div class="flex items-center gap-3">
+              <div class="toggle-group">
+                <button class="toggle-btn active" onclick="setNettingView('Ford',this)">Ford</button>
+                <button class="toggle-btn" onclick="setNettingView('GA',this)">GA</button>
+                <button class="toggle-btn" onclick="setNettingView('Combined',this)">Combined</button>
+              </div>
+            </div>
+            <button class="btn btn-success btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="7 10 12 15 17 10"/></svg>Export Netting
+            </button>
+          </div>
+          <div class="kpi-row kpi-row-6" style="margin-bottom:10px;">
+            <div class="kpi-card"><div class="kpi-label">Total Demand</div><div class="kpi-value" style="font-size:17px">84,320</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card green"><div class="kpi-label">Qualified Inv.</div><div class="kpi-value" style="font-size:17px">38,400</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card amber"><div class="kpi-label">Non-Qual. Inv.</div><div class="kpi-value" style="font-size:17px">12,200</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Supply</div><div class="kpi-value" style="font-size:17px">29,600</div><div class="kpi-sub">MT</div></div>
+            <div class="kpi-card red"><div class="kpi-label">Net Position</div><div class="kpi-value" style="font-size:17px">−4,120</div><div class="kpi-sub">Shortage</div></div>
+            <div class="kpi-card purple" id="kpi-weeks-supply"><div class="kpi-label">Weeks of Supply</div><div class="kpi-value" style="font-size:17px">5.2</div><div class="kpi-sub">Ford Only</div></div>
+          </div>
+
+          <!-- Vertical sections: Demand → Inventory → Supply -->
+          <div class="netting-section-card">
+            <div class="netting-section-header">
+              <span class="netting-section-title">📊 Demand</span>
+              <div style="display:flex;gap:8px;font-size:11px;color:var(--text-light);">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#DCFCE7;display:inline-block;"></span>Actual</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#DBEAFE;display:inline-block;"></span>Forecast</span>
+                <span style="color:var(--blue);">Click SKU for breakdown →</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="netting-demand-table"><thead><tr id="netting-demand-group" class="group-row"></tr><tr id="netting-demand-cols"></tr></thead><tbody id="netting-demand-tbody"></tbody></table>
+            </div>
+          </div>
+          <div class="netting-section-card">
+            <div class="netting-section-header">
+              <span class="netting-section-title">📦 Inventory</span>
+              <div style="display:flex;gap:7px;"><span class="badge cat-fg" style="font-size:9px;">FG</span><span class="badge cat-pcc" style="font-size:9px;">PCC</span><span class="badge cat-hb" style="font-size:9px;">HB</span></div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="netting-inv-table"><thead><tr id="netting-inv-group" class="group-row"></tr><tr id="netting-inv-cols"></tr></thead><tbody id="netting-inv-tbody"></tbody></table>
+            </div>
+          </div>
+          <div class="netting-section-card" style="margin-bottom:0;">
+            <div class="netting-section-header">
+              <span class="netting-section-title">🚚 Supply &amp; Net Position</span>
+              <div style="display:flex;gap:10px;font-size:11px;color:var(--text-light);">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#D1FAE5;display:inline-block;"></span>Surplus</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#FEF3C7;display:inline-block;"></span>Risk</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#FEE2E2;display:inline-block;"></span>Shortage</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="netting-supply-table"><thead><tr id="netting-supply-group" class="group-row"></tr><tr id="netting-supply-cols"></tr></thead><tbody id="netting-supply-tbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <!-- Drawer -->
+        <div class="netting-drawer" id="netting-drawer">
+          <div class="drawer-inner">
+            <div class="drawer-header"><div class="drawer-title" id="drawer-sku-title">SKU Breakdown</div><div class="drawer-close" onclick="closeDrawer()">✕</div></div>
+            <div class="drawer-section"><div class="drawer-section-title">Demand Breakdown</div>
+              <div class="drawer-row"><span class="drawer-row-label">Firm Orders</span><span class="drawer-row-value">4,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Tentative</span><span class="drawer-row-value" style="color:var(--amber)">1,100 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Forecast</span><span class="drawer-row-value" style="color:var(--text-mid)">800 MT</span></div>
+              <div class="drawer-row" style="font-weight:800"><span class="drawer-row-label" style="color:var(--navy)">Total</span><span class="drawer-row-value">6,100 MT</span></div>
+            </div>
+            <div class="drawer-section"><div class="drawer-section-title">Inventory Breakdown</div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-fg" style="font-size:9px;">FG</span> Ready Stock</span><span class="drawer-row-value">2,400 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-fg" style="font-size:9px;">FG</span> WIP</span><span class="drawer-row-value">800 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-pcc" style="font-size:9px;">PCC</span> Non-WIP</span><span class="drawer-row-value">3,100 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-hb" style="font-size:9px;">HB</span> Allocated</span><span class="drawer-row-value" style="color:var(--green)">2,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label"><span class="badge cat-hb" style="font-size:9px;">HB</span> Prop. Alloc.</span><span class="drawer-row-value" style="color:var(--amber)">900 MT</span></div>
+            </div>
+            <div class="drawer-section"><div class="drawer-section-title">Supply Contribution</div>
+              <div class="drawer-row"><span class="drawer-row-label">LOGAN</span><span class="drawer-row-value">1,200 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Sierre</span><span class="drawer-row-value">880 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Arconic TN</span><span class="drawer-row-value">640 MT</span></div>
+              <div class="drawer-row"><span class="drawer-row-label">Duffel</span><span class="drawer-row-value">420 MT</span></div>
+              <div class="drawer-row" style="font-weight:800"><span class="drawer-row-label" style="color:var(--navy)">Total Supply</span><span class="drawer-row-value">3,140 MT</span></div>
+            </div>
+            <div class="drawer-section"><div class="drawer-section-title">Net Waterfall</div>
+              <div class="waterfall-bar" style="background:var(--accent);width:100%">Demand 6,100 MT</div>
+              <div class="waterfall-bar" style="background:var(--green);width:78%">Inventory 4,760 MT</div>
+              <div class="waterfall-bar" style="background:#7C3AED;width:52%">Supply 3,140 MT</div>
+              <div class="waterfall-bar" style="background:var(--red);width:30%">Gap −1,800 MT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ALLOCATION ══════════════════════════════ -->
+    <div id="page-allocation" class="page-body fade-in hidden">
+      <div class="section-header">
+        <div class="flex items-center gap-3">
+          <div style="font-size:13px;font-weight:700;color:var(--navy);">HB Allocation Manager</div>
+          <span class="badge badge-amber" style="font-size:10px;">Admin Only</span>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm" onclick="allocUpload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="17 8 12 3 7 8"/></svg>Upload Excel
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="addAllocRow()">+ Add Row</button>
+          <button class="btn btn-success btn-sm" onclick="saveAlloc()">Save Changes</button>
+          <button class="btn btn-outline btn-sm" onclick="cancelAlloc()">Cancel</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">Batch Allocation Records</div>
+          <div style="font-size:11px;color:var(--text-light);">All fields editable · <span id="alloc-row-count">4 records</span></div>
+        </div>
+        <div class="table-scroll"><table class="data-table" id="alloc-table"><thead><tr id="alloc-thead"></tr></thead><tbody id="alloc-tbody"></tbody></table></div>
+        <div class="pagination-bar">
+          <span>Showing 1–4 of 4 records</span>
+          <div class="pagination-btns"><button class="page-btn">‹</button><button class="page-btn active">1</button><button class="page-btn">›</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end screen-app -->
+
+<!-- SKU Demand Drill Modal -->
+<div class="modal-overlay" id="sku-modal">
+  <div class="modal-box" style="width:580px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-sku-title">SKU Demand Breakdown</div>
+      <button class="btn btn-outline btn-sm" onclick="closeSkuModal()">✕ Close</button>
+    </div>
+    <div class="modal-body"><div id="modal-sku-content"></div></div>
+  </div>
+</div>
+
+<!-- Supply Summary SKU → Supplier Breakdown Modal -->
+<div class="modal-overlay" id="supply-sku-modal">
+  <div class="modal-box" style="width:min(1100px,96vw);max-height:90vh;">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="supply-modal-title">Supplier Breakdown</div>
+        <div style="font-size:11px;color:var(--text-light);margin-top:2px;" id="supply-modal-meta">Ford & GA Available per Week by Supplier</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeSupplySkuModal()">✕ Close</button>
+    </div>
+    <!-- KPI strip -->
+    <div id="supply-modal-kpis" style="display:flex;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;"></div>
+    <div class="modal-body" style="padding:0;overflow:auto;">
+      <div style="overflow-x:auto;"><table class="data-table" id="supply-modal-table"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const WEEKS = [
+  {label:'Wk 1',date:'Feb 3', actual:true},
+  {label:'Wk 2',date:'Feb 10',actual:true},
+  {label:'Wk 3',date:'Feb 17',actual:true},
+  {label:'Wk 4',date:'Feb 24',actual:false},
+  {label:'Wk 5',date:'Mar 3', actual:false},
+  {label:'Wk 6',date:'Mar 10',actual:false},
+  {label:'Wk 7',date:'Mar 17',actual:false},
+  {label:'Wk 8',date:'Mar 24',actual:false},
+];
+
+// DEMAND_GA — grouped by Customer / Grade / Width Group / CM Plant (15 groups)
+const DEMAND_GA = [
+  {customer:'AutoCorp', grade:'A-HR180', width:'Narrow', plant:'Plant A',
+    skus:[
+      {sku:'AC-HR180-N-001A', desc:'Gauge 0.80mm · Hot Roll', vals:[650,720,630,820,760,720,690,760]},
+      {sku:'AC-HR180-N-001B', desc:'Gauge 0.95mm · Hot Roll', vals:[550,630,550,680,640,600,590,650]},
+      {sku:'AC-HR180-N-001C', desc:'Gauge 1.10mm · Hot Roll', vals:[380,400,380,410,420,400,390,410]},
+    ]},
+  {customer:'AutoCorp', grade:'A-HR220', width:'Medium', plant:'Plant A',
+    skus:[
+      {sku:'AC-HR220-M-002A', desc:'Gauge 0.90mm · HR220 Auto', vals:[520,540,530,555,580,570,600,575]},
+      {sku:'AC-HR220-M-002B', desc:'Gauge 1.20mm · HR220 Auto', vals:[460,480,475,490,520,510,550,515]},
+    ]},
+  {customer:'AutoCorp', grade:'PR-DP780', width:'Medium', plant:'Plant A',
+    skus:[
+      {sku:'AC-DP780-M-004A', desc:'Gauge 1.00mm · DP780 Structural', vals:[600,620,610,625,660,650,660,655]},
+      {sku:'AC-DP780-M-004B', desc:'Gauge 1.40mm · DP780 Structural', vals:[500,530,510,520,540,540,550,550]},
+    ]},
+  {customer:'AutoCorp', grade:'B-HSLA340', width:'Wide', plant:'Plant A',
+    skus:[
+      {sku:'AC-HSLA340-W-010A', desc:'Gauge 1.20mm · HSLA Chassis', vals:[720,750,740,755,790,780,800,795]},
+      {sku:'AC-HSLA340-W-010B', desc:'Gauge 1.50mm · HSLA Chassis', vals:[480,500,490,505,520,515,530,525]},
+    ]},
+  {customer:'SteelTech', grade:'B-CR180', width:'Wide', plant:'Plant B',
+    skus:[
+      {sku:'ST-CR180-W-001A', desc:'Gauge 0.70mm · Cold Roll', vals:[420,450,430,445,470,460,480,475]},
+      {sku:'ST-CR180-W-001B', desc:'Gauge 0.85mm · Cold Roll', vals:[340,370,360,375,380,380,400,395]},
+    ]},
+  {customer:'SteelTech', grade:'B-CR220', width:'Narrow', plant:'Plant B',
+    skus:[
+      {sku:'ST-CR220-N-002A', desc:'Gauge 0.85mm · Cold Roll 220', vals:[310,330,320,325,350,340,355,345]},
+      {sku:'ST-CR220-N-002B', desc:'Gauge 1.00mm · Cold Roll 220', vals:[230,250,240,245,260,260,270,270]},
+    ]},
+  {customer:'SteelTech', grade:'A-HR180', width:'Medium', plant:'Plant B',
+    skus:[
+      {sku:'ST-HR180-M-005A', desc:'Gauge 0.80mm · HR Exposed', vals:[390,410,400,405,440,430,445,440]},
+      {sku:'ST-HR180-M-005B', desc:'Gauge 1.00mm · HR Exposed', vals:[250,270,260,265,280,280,285,280]},
+    ]},
+  {customer:'SteelTech', grade:'PR-DP600', width:'Wide', plant:'Plant B',
+    skus:[
+      {sku:'ST-DP600-W-007A', desc:'Gauge 1.20mm · DP600 Frame', vals:[480,510,495,500,530,525,545,540]},
+      {sku:'ST-DP600-W-007B', desc:'Gauge 1.50mm · DP600 Frame', vals:[360,385,370,375,400,395,410,408]},
+    ]},
+  {customer:'MetalWorks', grade:'PR-DP600', width:'Medium', plant:'Plant C',
+    skus:[
+      {sku:'MW-DP600-M-001A', desc:'Gauge 1.20mm · Premium DP', vals:[980,1010,990,1005,1060,1040,1070,1065]},
+      {sku:'MW-DP600-M-001B', desc:'Gauge 1.50mm · Premium DP', vals:[870,910,890,905,940,920,950,945]},
+    ]},
+  {customer:'MetalWorks', grade:'A-HR340', width:'Wide', plant:'Plant C',
+    skus:[
+      {sku:'MW-HR340-W-003A', desc:'Gauge 1.00mm · High Strength HR', vals:[240,260,250,255,275,265,280,275]},
+      {sku:'MW-HR340-W-003B', desc:'Gauge 1.25mm · High Strength HR', vals:[180,200,195,198,215,215,225,225]},
+    ]},
+  {customer:'MetalWorks', grade:'B-CR180', width:'Narrow', plant:'Plant C',
+    skus:[
+      {sku:'MW-CR180-N-011A', desc:'Gauge 0.65mm · Inner Panel', vals:[560,590,575,582,615,605,625,620]},
+      {sku:'MW-CR180-N-011B', desc:'Gauge 0.80mm · Inner Panel', vals:[420,445,432,438,462,454,470,465]},
+    ]},
+  {customer:'PrimeCast', grade:'A-HR220', width:'Narrow', plant:'Plant D',
+    skus:[
+      {sku:'PC-HR220-N-012A', desc:'Gauge 0.75mm · Stamping Grade', vals:[320,345,330,340,365,355,375,370]},
+      {sku:'PC-HR220-N-012B', desc:'Gauge 0.90mm · Stamping Grade', vals:[280,300,290,295,315,308,322,318]},
+    ]},
+  {customer:'PrimeCast', grade:'PR-DP780', width:'Wide', plant:'Plant D',
+    skus:[
+      {sku:'PC-DP780-W-013A', desc:'Gauge 1.30mm · B-Pillar', vals:[440,465,450,458,488,478,495,490]},
+      {sku:'PC-DP780-W-013B', desc:'Gauge 1.60mm · B-Pillar', vals:[310,330,320,325,345,340,352,348]},
+    ]},
+  {customer:'PrimeCast', grade:'B-HSLA340', width:'Medium', plant:'Plant D',
+    skus:[
+      {sku:'PC-HSLA340-M-014A', desc:'Gauge 1.00mm · Chassis Rail', vals:[580,610,595,605,638,628,648,643]},
+      {sku:'PC-HSLA340-M-014B', desc:'Gauge 1.20mm · Chassis Rail', vals:[410,435,422,429,454,446,462,457]},
+    ]},
+  {customer:'GlobalAuto', grade:'PR-DP600', width:'Narrow', plant:'Plant E',
+    skus:[
+      {sku:'GA-DP600-N-015A', desc:'Gauge 1.00mm · Floor Structure', vals:[680,715,698,708,748,735,758,752]},
+      {sku:'GA-DP600-N-015B', desc:'Gauge 1.25mm · Floor Structure', vals:[520,550,536,544,574,564,582,577]},
+    ]},
+];
+DEMAND_GA.forEach(g=>{ g.vals=g.skus[0].vals.map((_,wi)=>g.skus.reduce((s,sk)=>s+(sk.vals[wi]||0),0)); });
+
+// DEMAND_FORD — grouped by Grade / PRETREAT / Width Group / Alloy Spec GR
+const DEMAND_FORD = [
+  {grade:'FP180', pretreat:'PT1', width:'Narrow', alloy:'5052-H32', skus:[
+    {sku:'FP180-PT1-N-001A', desc:'Gauge 0.80mm · Hood Outer Panel', vals:[1200,1280,1240,1150,1300,1260,1300,1310]},
+    {sku:'FP180-PT1-N-001B', desc:'Gauge 0.95mm · Door Outer Shell',  vals:[1000,1070,1040,980,1100,1060,1080,1100]},
+    {sku:'FP180-PT1-N-001C', desc:'Gauge 1.10mm · Fender Assembly',   vals:[680,720,705,660,740,715,730,745]},
+  ]},
+  {grade:'FP180', pretreat:'PT1', width:'Medium', alloy:'5052-H32', skus:[
+    {sku:'FP180-PT1-M-004A', desc:'Gauge 0.85mm · Roof Outer',  vals:[440,460,450,420,490,480,495,490]},
+    {sku:'FP180-PT1-M-004B', desc:'Gauge 1.10mm · Liftgate Pnl',vals:[300,320,310,290,320,320,330,325]},
+  ]},
+  {grade:'FP180', pretreat:'PT2', width:'Wide', alloy:'6061-T6', skus:[
+    {sku:'FP180-PT2-W-007A', desc:'Gauge 1.00mm · Cargo Floor',  vals:[520,550,535,500,575,565,580,575]},
+    {sku:'FP180-PT2-W-007B', desc:'Gauge 1.20mm · Bed Side Wall', vals:[360,370,365,340,385,385,390,390]},
+  ]},
+  {grade:'FP220', pretreat:'PT2', width:'Medium', alloy:'6061-T6', skus:[
+    {sku:'FP220-PT2-M-002A', desc:'Gauge 0.90mm · Rail Inner Sect.', vals:[950,960,955,890,1005,995,975,1000]},
+    {sku:'FP220-PT2-M-002B', desc:'Gauge 1.20mm · Cross Brace Assy',  vals:[850,860,850,800,895,885,875,890]},
+  ]},
+  {grade:'FP220', pretreat:'PT2', width:'Wide', alloy:'6061-T6', skus:[
+    {sku:'FP220-PT2-W-005A', desc:'Gauge 1.00mm · Sill Reinforcement', vals:[750,780,770,720,810,800,820,815]},
+    {sku:'FP220-PT2-W-005B', desc:'Gauge 1.30mm · Rear Floor Member',  vals:[600,620,610,575,640,640,645,645]},
+  ]},
+  {grade:'FP220', pretreat:'None', width:'Narrow', alloy:'3003-H14', skus:[
+    {sku:'FP220-N-N-008A', desc:'Gauge 0.80mm · Heat Shield Panel', vals:[320,340,330,308,360,350,360,355]},
+    {sku:'FP220-N-N-008B', desc:'Gauge 1.00mm · Underbody Plate',   vals:[230,240,235,220,250,250,255,255]},
+  ]},
+  {grade:'FP280', pretreat:'None', width:'Wide', alloy:'3003-H14', skus:[
+    {sku:'FP280-N-W-003A', desc:'Gauge 1.20mm · Frame Rail LH/RH', vals:[540,570,555,518,590,583,607,600]},
+    {sku:'FP280-N-W-003B', desc:'Gauge 1.50mm · Boxed Rail Member', vals:[420,450,435,406,460,457,473,470]},
+  ]},
+  {grade:'FP340', pretreat:'None', width:'Narrow', alloy:'5052-H32', skus:[
+    {sku:'FP340-N-N-006A', desc:'Gauge 0.90mm · A-Pillar Inner', vals:[360,380,370,346,400,390,405,400]},
+    {sku:'FP340-N-N-006B', desc:'Gauge 1.10mm · B-Pillar Inner', vals:[260,280,275,250,290,290,300,300]},
+  ]},
+  {grade:'FP340', pretreat:'PT1', width:'Medium', alloy:'5052-H32', skus:[
+    {sku:'FP340-PT1-M-016A', desc:'Gauge 1.00mm · Rocker Panel Reinf.', vals:[580,608,594,556,632,620,644,637]},
+    {sku:'FP340-PT1-M-016B', desc:'Gauge 1.30mm · Floor Tunnel Brace',  vals:[390,410,400,374,425,416,432,428]},
+  ]},
+  {grade:'FP420', pretreat:'PT2', width:'Medium', alloy:'6061-T6', skus:[
+    {sku:'FP420-PT2-M-017A', desc:'Gauge 1.40mm · Ultra-HSS Pillar', vals:[860,892,876,818,942,926,960,952]},
+    {sku:'FP420-PT2-M-017B', desc:'Gauge 1.60mm · Door Ring Struct.', vals:[620,648,634,592,680,667,692,686]},
+  ]},
+  {grade:'FP420', pretreat:'PT1', width:'Wide', alloy:'5052-H32', skus:[
+    {sku:'FP420-PT1-W-018A', desc:'Gauge 1.50mm · Longitudinal Beam', vals:[740,768,754,704,812,797,824,818]},
+    {sku:'FP420-PT1-W-018B', desc:'Gauge 1.80mm · Rear Rail Section',  vals:[510,532,522,486,558,548,566,560]},
+  ]},
+  {grade:'FP500', pretreat:'None', width:'Narrow', alloy:'3003-H14', skus:[
+    {sku:'FP500-N-N-019A', desc:'Gauge 1.80mm · PHS Door Ring',  vals:[420,440,430,402,462,452,470,466]},
+    {sku:'FP500-N-N-019B', desc:'Gauge 2.00mm · Crash Rail Rear', vals:[290,305,298,278,320,312,326,322]},
+  ]},
+];
+DEMAND_FORD.forEach(g=>{ g.vals=g.skus[0].vals.map((_,wi)=>g.skus.reduce((s,sk)=>s+(sk.vals[wi]||0),0)); });
+let FORD_WEEKLY_TOTAL=DEMAND_FORD[0].vals.map((_,wi)=>DEMAND_FORD.reduce((s,g)=>s+(g.vals[wi]||0),0));
+
+const DEMAND_COMBINED = [
+  {sku:'FP180-PT1-N',customer:'Ford',alloy:'FP180',width:'Narrow',fordQty:2200,gaQty:0},
+  {sku:'AC-HR180-N', customer:'AutoCorp',alloy:'A-HR180',width:'Narrow',fordQty:0,gaQty:1200},
+  {sku:'FP220-PT2-M',customer:'Ford',alloy:'FP220',width:'Medium',fordQty:1800,gaQty:0},
+  {sku:'ST-CR220-N', customer:'SteelTech',alloy:'B-CR220',width:'Narrow',fordQty:0,gaQty:540},
+  {sku:'MW-DP600-M', customer:'MetalWorks',alloy:'PR-DP600',width:'Medium',fordQty:0,gaQty:1850},
+  {sku:'FP280-N-W',  customer:'Ford',alloy:'FP280',width:'Wide',fordQty:960,gaQty:0},
+  {sku:'AC-DP780-M', customer:'AutoCorp',alloy:'PR-DP780',width:'Medium',fordQty:0,gaQty:1100},
+  {sku:'FP340-N-N',  customer:'Ford',alloy:'FP340',width:'Narrow',fordQty:620,gaQty:0},
+];
+
+const SUPPLIERS = [
+  {name:'LOGAN',       status:'green', region:'North America', contact:'J. Mitchell'},
+  {name:'Sierre',      status:'green', region:'Europe',        contact:'M. Dubois'},
+  {name:'Arconic TN',  status:'amber', region:'North America', contact:'R. Chen'},
+  {name:'Duffel',      status:'green', region:'Europe',        contact:'P. Van Der Berg'},
+  {name:'Constellium', status:'green', region:'Europe',        contact:'A. Laurent'},
+  {name:'Bohai',       status:'red',   region:'Asia',          contact:'L. Wei'},
+  {name:'ADI',         status:'green', region:'North America', contact:'T. Adams'},
+  {name:'Arconic DAV', status:'amber', region:'North America', contact:'K. Rivera'},
+  {name:'Koblenz',     status:'green', region:'Europe',        contact:'H. Schmidt'},
+  {name:'Commonwealth',status:'green', region:'North America', contact:'D. Johnson'},
+  {name:'Ulsan',       status:'green', region:'Asia',          contact:'Y. Park'},
+  {name:'Maaden',      status:'amber', region:'Middle East',   contact:'F. Al-Rashid'},
+];
+
+// Per-supplier allocation multipliers [supplierIdx] — applied to each SKU's production
+const SUPPLIER_MULTS = [
+  [1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00], // LOGAN      (primary)
+  [0.85,0.90,0.80,0.88,0.82,0.87,0.83,0.86], // Sierre
+  [0.72,0.65,0.78,0.70,0.75,0.68,0.73,0.71], // Arconic TN (amber)
+  [0.68,0.75,0.70,0.72,0.68,0.74,0.69,0.70], // Duffel
+  [0.91,0.88,0.95,0.90,0.93,0.89,0.92,0.90], // Constellium
+  [0.20,0.00,0.35,0.25,0.00,0.30,0.18,0.22], // Bohai      (red – constrained)
+  [0.63,0.68,0.60,0.65,0.62,0.67,0.64,0.63], // ADI
+  [0.77,0.72,0.80,0.75,0.78,0.73,0.76,0.77], // Arconic DAV (amber)
+  [0.82,0.85,0.75,0.83,0.80,0.84,0.81,0.82], // Koblenz
+  [0.95,0.92,0.98,0.94,0.96,0.93,0.95,0.95], // Commonwealth
+  [0.88,0.85,0.90,0.87,0.89,0.86,0.88,0.88], // Ulsan
+  [0.74,0.80,0.70,0.76,0.72,0.78,0.73,0.75], // Maaden     (amber)
+];
+
+const SUPPLY_ROWS = [
+  {sku:'HR180-1250-M', grade:'A-HR180',  gauge:'0.85',width:'1250',wg:'Medium', desc:'Automotive HR 180 Med',    prod:[1100,1100,1200,1200,1100,1200,1200,1100],osw:[0,200,0,300,0,200,0,100],  fordAlloc:[45,45,50,45,45,48,48,45],fordAppr:[92,92,95,90,92,94,94,92],gaAppr:[88,88,90,87,88,90,90,88],qconf:[95,95,96,94,95,96,96,95],sconf:[4.2,4.2,4.5,4.0,4.2,4.4,4.4,4.2]},
+  {sku:'CR220-1500-W', grade:'B-CR220',  gauge:'1.20',width:'1500',wg:'Wide',   desc:'Cold Rolled Structural',   prod:[800,800,850,800,800,850,850,800],   osw:[100,0,150,0,100,0,150,0],    fordAlloc:[40,40,42,40,40,42,42,40],fordAppr:[88,88,90,87,88,90,90,88],gaAppr:[84,84,86,83,84,86,86,84],qconf:[90,90,92,89,90,91,91,90],sconf:[3.8,3.8,4.0,3.7,3.8,4.0,4.0,3.8]},
+  {sku:'DP600-1000-N', grade:'PR-DP600', gauge:'1.50',width:'1000',wg:'Narrow', desc:'DP Steel Premium Narrow',  prod:[600,600,650,600,600,650,650,600],   osw:[0,0,0,200,0,0,0,150],         fordAlloc:[55,55,58,55,55,58,58,55],fordAppr:[95,95,97,93,95,96,96,95],gaAppr:[91,91,93,90,91,92,92,91],qconf:[97,97,98,96,97,98,98,97],sconf:[4.7,4.7,4.8,4.6,4.7,4.8,4.8,4.7]},
+  {sku:'FP180-1000-N', grade:'FP180',    gauge:'0.80',width:'1000',wg:'Narrow', desc:'Ford Pretreat 180 Narrow', prod:[900,950,900,920,900,950,950,900],   osw:[150,0,100,0,150,0,100,0],    fordAlloc:[65,65,68,65,65,68,68,65],fordAppr:[93,93,95,91,93,94,94,93],gaAppr:[0,0,0,0,0,0,0,0],           qconf:[94,94,96,93,94,96,96,94],  sconf:[4.3,4.3,4.6,4.2,4.3,4.5,4.5,4.3]},
+  {sku:'FP220-1250-M', grade:'FP220',    gauge:'0.90',width:'1250',wg:'Medium', desc:'Ford Pretreat 220 Med',    prod:[750,750,800,750,750,800,800,750],   osw:[0,100,0,150,0,100,0,150],    fordAlloc:[60,60,62,60,60,62,62,60],fordAppr:[90,90,92,88,90,91,91,90],gaAppr:[0,0,0,0,0,0,0,0],           qconf:[92,92,93,91,92,93,93,92],  sconf:[4.0,4.0,4.2,3.9,4.0,4.2,4.2,4.0]},
+  {sku:'HR220-1500-W', grade:'A-HR220',  gauge:'1.00',width:'1500',wg:'Wide',   desc:'Automotive HR 220 Wide',  prod:[650,650,700,650,650,700,700,650],   osw:[0,0,0,0,100,0,0,100],         fordAlloc:[35,35,38,35,35,38,38,35],fordAppr:[85,85,88,83,85,87,87,85],gaAppr:[90,90,92,88,90,91,91,90],qconf:[88,88,90,87,88,90,90,88],  sconf:[3.6,3.6,3.8,3.5,3.6,3.8,3.8,3.6]},
+  {sku:'DP780-1250-M', grade:'PR-DP780', gauge:'1.20',width:'1250',wg:'Medium', desc:'DP780 Premium Medium',     prod:[500,500,550,500,500,550,550,500],   osw:[0,50,0,100,0,50,0,100],       fordAlloc:[50,50,52,50,50,52,52,50],fordAppr:[91,91,93,89,91,92,92,91],gaAppr:[88,88,90,86,88,89,89,88],qconf:[93,93,95,92,93,95,95,93],  sconf:[4.1,4.1,4.3,4.0,4.1,4.3,4.3,4.1]},
+  {sku:'CR340-1000-N', grade:'B-CR340',  gauge:'1.30',width:'1000',wg:'Narrow', desc:'Cold Rolled 340 Narrow',   prod:[420,420,460,420,420,460,460,420],   osw:[80,0,0,80,0,0,80,0],          fordAlloc:[42,42,44,42,42,44,44,42],fordAppr:[87,87,89,85,87,88,88,87],gaAppr:[85,85,87,83,85,86,86,85],qconf:[89,89,91,88,89,91,91,89],  sconf:[3.7,3.7,3.9,3.6,3.7,3.9,3.9,3.7]},
+  {sku:'HSLA340-1500-W',grade:'B-HSLA340',gauge:'1.10',width:'1500',wg:'Wide',  desc:'HSLA340 Chassis Wide',     prod:[560,560,600,560,560,600,600,560],   osw:[0,0,100,0,0,100,0,0],         fordAlloc:[30,30,32,30,30,32,32,30],fordAppr:[82,82,85,80,82,84,84,82],gaAppr:[92,92,94,90,92,93,93,92],qconf:[86,86,88,85,86,88,88,86],  sconf:[3.5,3.5,3.7,3.4,3.5,3.7,3.7,3.5]},
+  {sku:'DP600-1250-M', grade:'PR-DP600', gauge:'1.20',width:'1250',wg:'Medium', desc:'DP600 Structural Medium',  prod:[480,480,520,480,480,520,520,480],   osw:[0,0,0,120,0,0,0,80],          fordAlloc:[48,48,50,48,48,50,50,48],fordAppr:[90,90,92,88,90,91,91,90],gaAppr:[87,87,89,85,87,88,88,87],qconf:[91,91,93,90,91,93,93,91],  sconf:[4.0,4.0,4.2,3.9,4.0,4.2,4.2,4.0]},
+];
+
+const INV_FORD = [
+  {group:'FP180 / PT1 / Narrow',grade:'FP180',pretreat:'PT1',cat:'',subcat:'',width:'Narrow',alloy:'5052-H32',biz:'Automotive',qty:5800,children:[
+    {sku:'FP180-PT1-N-FG-R',cat:'FG',subcat:'Ready',qty:2400},{sku:'FP180-PT1-N-FG-W',cat:'FG',subcat:'WIP',qty:600},
+    {sku:'FP180-PT1-N-PCC',cat:'PCC',subcat:'Non-WIP',qty:1600},{sku:'FP180-PT1-N-HB',cat:'HB',subcat:'Allocated',qty:1200},
+  ]},
+  {group:'FP220 / PT2 / Medium',grade:'FP220',pretreat:'PT2',cat:'',subcat:'',width:'Medium',alloy:'6061-T6',biz:'Automotive',qty:4700,children:[
+    {sku:'FP220-PT2-M-FG-R',cat:'FG',subcat:'Ready',qty:1800},{sku:'FP220-PT2-M-FG-W',cat:'FG',subcat:'WIP',qty:400},
+    {sku:'FP220-PT2-M-PCC',cat:'PCC',subcat:'WIP',qty:1600},{sku:'FP220-PT2-M-HB',cat:'HB',subcat:'Prop. Allocated',qty:900},
+  ]},
+  {group:'FP280 / None / Wide',grade:'FP280',pretreat:'None',cat:'',subcat:'',width:'Wide',alloy:'3003-H14',biz:'Industrial',qty:5900,children:[
+    {sku:'FP280-N-W-FG-R',cat:'FG',subcat:'Ready',qty:3100},{sku:'FP280-N-W-PCC',cat:'PCC',subcat:'Non-WIP',qty:2200},
+    {sku:'FP280-N-W-HB',cat:'HB',subcat:'Non Allocated',qty:600},
+  ]},
+];
+
+const INV_GA = [
+  {group:'AutoCorp / A-HR180 / Plant A / Narrow',customer:'AutoCorp',grade:'A-HR180',plant:'Plant A',width:'Narrow',qty:4520,children:[
+    {sku:'AC-HR180-A-N-FG',cat:'FG',subcat:'Ready',qty:1600},{sku:'AC-HR180-A-N-FGW',cat:'FG',subcat:'WIP',qty:320},
+    {sku:'AC-HR180-A-N-PCC',cat:'PCC',subcat:'Non-WIP',qty:1800},{sku:'AC-HR180-A-N-HB',cat:'HB',subcat:'Allocated',qty:800},
+  ]},
+  {group:'SteelTech / B-CR220 / Plant B / Wide',customer:'SteelTech',grade:'B-CR220',plant:'Plant B',width:'Wide',qty:2850,children:[
+    {sku:'ST-CR220-B-W-FG',cat:'FG',subcat:'Ready',qty:900},{sku:'ST-CR220-B-W-PCC',cat:'PCC',subcat:'WIP',qty:1400},
+    {sku:'ST-CR220-B-W-HB',cat:'HB',subcat:'Prop. Allocated',qty:550},
+  ]},
+  {group:'MetalWorks / PR-DP600 / Plant C / Medium',customer:'MetalWorks',grade:'PR-DP600',plant:'Plant C',width:'Medium',qty:6420,children:[
+    {sku:'MW-DP600-C-M-FG',cat:'FG',subcat:'Ready',qty:2200},{sku:'MW-DP600-C-M-FGW',cat:'FG',subcat:'WIP',qty:480},
+    {sku:'MW-DP600-C-M-PCC',cat:'PCC',subcat:'Non-WIP',qty:3400},{sku:'MW-DP600-C-M-HB',cat:'HB',subcat:'Non Allocated',qty:340},
+  ]},
+];
+
+const INV_COMBINED = [
+  {sku:'SKU-FP180-001',customer:'Ford',alloy:'FP180',width:'Narrow',cat:'FG',subcat:'Ready',ford:2400,ga:0},
+  {sku:'SKU-AC-HR180',customer:'AutoCorp',alloy:'A-HR180',width:'Narrow',cat:'FG',subcat:'Ready',ford:0,ga:1600},
+  {sku:'SKU-FP220-002',customer:'Ford',alloy:'FP220',width:'Medium',cat:'PCC',subcat:'WIP',ford:2200,ga:0},
+  {sku:'SKU-ST-CR220',customer:'SteelTech',alloy:'B-CR220',width:'Wide',cat:'PCC',subcat:'Non-WIP',ford:0,ga:1400},
+  {sku:'SKU-HB-ALLOC',customer:'Ford',alloy:'FP180',width:'Narrow',cat:'HB',subcat:'Allocated',ford:1200,ga:800},
+  {sku:'SKU-HB-PROP',customer:'Mixed',alloy:'FP220',width:'Medium',cat:'HB',subcat:'Prop. Allocated',ford:900,ga:550},
+  {sku:'SKU-HB-NONALLOC',customer:'None',alloy:'FP280',width:'Wide',cat:'HB',subcat:'Non Allocated',ford:600,ga:340},
+];
+
+const NETTING_FORD = [
+  {sku:'FP180-PT1-N',grade:'FP180',width:'Narrow',demand:[800,820,840,0,900,880,920,910],qi:[600,580,560,0,700,680,720,710],nqi:[150,140,130,0,170,160,175,170],supply:[400,420,450,0,500,480,520,510],wos:[3.2,3.1,3.4,0,3.8,3.6,4.0,3.9]},
+  {sku:'FP220-PT2-M',grade:'FP220',width:'Medium',demand:[650,670,660,0,720,710,740,730],qi:[480,460,450,0,550,540,560,550],nqi:[120,115,110,0,135,130,140,135],supply:[320,340,350,0,380,370,400,390],wos:[2.8,2.7,2.9,0,3.2,3.1,3.4,3.3]},
+  {sku:'FP280-N-W',grade:'FP280',width:'Wide',demand:[400,410,405,0,450,440,460,455],qi:[250,240,235,0,290,280,300,295],nqi:[80,77,75,0,95,90,98,95],supply:[200,210,220,0,250,240,260,255],wos:[2.1,2.0,2.2,0,2.5,2.4,2.6,2.5]},
+];
+
+const NETTING_GA = [
+  {sku:'AC-HR180-N',customer:'AutoCorp',grade:'A-HR180',width:'Narrow',demand:[700,720,710,0,780,760,800,790],qi:[520,500,490,0,600,580,620,610],nqi:[110,105,100,0,125,120,130,125],supply:[350,365,380,0,420,400,440,430]},
+  {sku:'ST-CR220-W',customer:'SteelTech',grade:'B-CR220',width:'Wide',demand:[520,530,525,0,580,570,595,588],qi:[380,365,358,0,440,430,450,445],nqi:[90,86,84,0,105,100,110,107],supply:[260,272,280,0,310,300,325,318]},
+  {sku:'MW-DP600-M',customer:'MetalWorks',grade:'PR-DP600',width:'Medium',demand:[900,920,910,0,1000,980,1020,1010],qi:[680,655,645,0,780,760,800,790],nqi:[140,134,130,0,160,155,165,162],supply:[450,469,490,0,540,520,560,550]},
+];
+
+const ALLOC_DATA = [
+  {batch:'BATCH-2026-001',hb:'HB-LOT-A142',metal:'5052-H32',customer:'AutoCorp',  alloy:'A-HR180', desc:'Automotive HR 180 Narrow',      kg:24000,pcl:'PCL-001',target:'GA',   date:'2026-02-03'},
+  {batch:'BATCH-2026-002',hb:'HB-LOT-B218',metal:'6061-T6', customer:'Ford',       alloy:'FP220',   desc:'Ford Pretreat 220 Medium',       kg:18500,pcl:'PCL-002',target:'Ford', date:'2026-02-10'},
+  {batch:'BATCH-2026-003',hb:'HB-LOT-C094',metal:'3003-H14',customer:'Mixed',      alloy:'FP280',   desc:'Industrial Wide',                kg:9200, pcl:'PCL-003',target:'GA',   date:'2026-02-10'},
+  {batch:'BATCH-2026-004',hb:'HB-LOT-D331',metal:'5052-H32',customer:'SteelTech', alloy:'B-CR220', desc:'Cold Roll 220 Wide',              kg:12800,pcl:'PCL-004',target:'GA',   date:'2026-02-17'},
+  {batch:'BATCH-2026-005',hb:'HB-LOT-E088',metal:'6061-T6', customer:'Ford',       alloy:'FP340',   desc:'Ford DP340 Narrow',              kg:16400,pcl:'PCL-005',target:'Ford', date:'2026-02-17'},
+  {batch:'BATCH-2026-006',hb:'HB-LOT-F205',metal:'5052-H32',customer:'MetalWorks',alloy:'PR-DP600',desc:'DP600 Premium Medium',            kg:21000,pcl:'PCL-006',target:'GA',   date:'2026-02-24'},
+  {batch:'BATCH-2026-007',hb:'HB-LOT-G317',metal:'6061-T6', customer:'PrimeCast', alloy:'A-HR220', desc:'HR220 Wide Automotive',           kg:13500,pcl:'PCL-007',target:'GA',   date:'2026-02-24'},
+  {batch:'BATCH-2026-008',hb:'HB-LOT-H449',metal:'5052-H32',customer:'Ford',       alloy:'FP180',   desc:'Ford Pretreat 180 Narrow',       kg:28000,pcl:'PCL-008',target:'Ford', date:'2026-03-03'},
+  {batch:'BATCH-2026-009',hb:'HB-LOT-J521',metal:'3003-H14',customer:'SteelTech', alloy:'B-CR340', desc:'CR340 Narrow SteelTech',          kg:8600, pcl:'PCL-009',target:'GA',   date:'2026-03-03'},
+  {batch:'BATCH-2026-010',hb:'HB-LOT-K088',metal:'6061-T6', customer:'Ford',       alloy:'FP420',   desc:'Ford Ultra-HSS 420 Medium',      kg:19800,pcl:'PCL-010',target:'Ford', date:'2026-03-10'},
+  {batch:'BATCH-2026-011',hb:'HB-LOT-L334',metal:'5052-H32',customer:'AutoCorp',  alloy:'PR-DP780',desc:'DP780 AutoCorp Medium',           kg:11200,pcl:'PCL-011',target:'GA',   date:'2026-03-10'},
+  {batch:'BATCH-2026-012',hb:'HB-LOT-M662',metal:'3003-H14',customer:'MetalWorks',alloy:'A-HR340', desc:'HR340 Wide MetalWorks',           kg:7400, pcl:'PCL-012',target:'GA',   date:'2026-03-17'},
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let currentPage = 'demand';
+let demandView = 'GA';
+let invView = 'Ford';
+let nettingView = 'Ford';
+let adminMode = false;
+let activeSupplier = 0;
+let demandPage = 1;
+let demandPageSize = 8;
+let demandEdited = false;
+let supplySummaryPage = 1;
+let supplySummaryPageSize = 5;
+let allocPage = 1;
+let allocPageSize = 6;
+
+const PAGE_TITLES = {demand:'Demand Management',inventory:'Inventory',supply:'Supply',netting:'Netting Engine',allocation:'Allocation'};
+
+// ═══════════════════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ═══════════════════════════════════════════════════════════
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value.trim();
+  const err=document.getElementById('login-error');
+  const sp=document.getElementById('login-spinner');
+  const btn=document.getElementById('login-btn');
+  if(!u||!p){err.classList.add('show');return;}
+  err.classList.remove('show');sp.classList.add('show');btn.disabled=true;
+  setTimeout(()=>{
+    sp.classList.remove('show');btn.disabled=false;
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-app').classList.add('active');
+    showPage('demand');
+  },900);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('screen-login').classList.contains('active'))doLogin();});
+function doLogout(){document.getElementById('screen-app').classList.remove('active');document.getElementById('screen-login').classList.add('active');}
+
+// ═══════════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════════
+function showPage(page){
+  currentPage=page;
+  document.querySelectorAll('.page-body').forEach(p=>p.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.remove('hidden');
+  if(document.getElementById('nav-'+page)) document.getElementById('nav-'+page).classList.add('active');
+  document.getElementById('topbar-title').textContent=PAGE_TITLES[page];
+  if(page==='demand')renderDemand();
+  if(page==='inventory')renderInventory();
+  if(page==='supply')renderSupply();
+  if(page==='netting')renderNetting();
+  if(page==='allocation')renderAllocation();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ADMIN MODE
+// ═══════════════════════════════════════════════════════════
+function toggleAdminMode(){
+  adminMode=document.getElementById('admin-mode-check').checked;
+  document.getElementById('admin-pill').classList.toggle('show',adminMode);
+  document.getElementById('nav-allocation').classList.toggle('hidden',!adminMode);
+  document.getElementById('add-supplier-btn').style.display=adminMode?'flex':'none';
+  document.getElementById('supply-upload-card').style.display=adminMode?'flex':'none';
+  document.getElementById('supply-save-btn').style.display=adminMode?'inline-flex':'none';
+  // Re-render current page
+  if(currentPage==='demand'){document.getElementById('demand-admin-bar').classList.toggle('hidden',!adminMode);renderDemand();}
+  if(currentPage==='supply')renderSupply();
+  if(currentPage==='netting')renderNetting();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DEMAND
+// ═══════════════════════════════════════════════════════════
+function setDemandView(v,btn){
+  demandView=v;demandPage=1;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('demand-filters-ga').classList.toggle('hidden',v!=='GA');
+  document.getElementById('demand-filters-ford').classList.toggle('hidden',v!=='Ford');
+  const bothHide = v==='Combined';
+  document.getElementById('demand-filters-ga').classList.toggle('hidden',v!=='GA');
+  document.getElementById('demand-filters-ford').classList.toggle('hidden',v!=='Ford');
+  renderDemand();
+}
+function resetDemandFilters(){document.querySelectorAll('#demand-filters-ga select,#demand-filters-ford select').forEach(s=>s.selectedIndex=0);}
+function setDemandPageSize(v){demandPageSize=parseInt(v);demandPage=1;renderDemand();}
+function changeDemandPage(d){
+  const rows=demandView==='GA'?DEMAND_GA:demandView==='Ford'?DEMAND_FORD:DEMAND_COMBINED;
+  const pages=Math.ceil(rows.length/demandPageSize);
+  demandPage=Math.max(1,Math.min(pages,demandPage+d));
+  renderDemand();
+}
+
+function demandUpload(){alert('File picker would open here. Upload your Excel template with forecast data.');}
+function downloadTemplate(){alert('Downloading demand forecast template...');}
+function saveDemandEdits(){
+  demandEdited=false;
+  const cells=document.querySelectorAll('.week-input-cell');
+  let valid=true;
+  cells.forEach(c=>{
+    c.classList.remove('invalid');
+    if(c.value!==''&&isNaN(parseFloat(c.value))){c.classList.add('invalid');valid=false;}
+    else if(c.value!=='')c.classList.add('valid');
+  });
+  if(!valid){alert('Please fix invalid entries (highlighted in red) before saving.');return;}
+  setTimeout(()=>{cells.forEach(c=>{c.classList.remove('valid');});},2000);
+  alert('Forecast data saved successfully.');
+}
+function cancelDemandEdits(){renderDemand();}
+
+function openSkuModalDirect(sk,isGA){
+  document.getElementById('sku-modal').classList.add('open');
+  document.getElementById('modal-sku-title').textContent='SKU: '+sk.sku+' — Weekly Demand Breakdown';
+  let ctx='';
+  if(isGA) ctx=`<div style="margin-bottom:10px;padding:8px 12px;background:var(--bg);border-radius:var(--radius);font-size:12px;display:flex;gap:16px;flex-wrap:wrap;">
+    <span><strong>Customer:</strong> ${sk.customer}</span><span><strong>Grade:</strong> ${sk.grade}</span>
+    <span><strong>Width Group:</strong> ${sk.width}</span><span><strong>CM Plant:</strong> ${sk.plant}</span>
+    <span><strong>Description:</strong> ${sk.desc}</span>
+  </div>`;
+  else ctx=`<div style="margin-bottom:10px;padding:8px 12px;background:var(--bg);border-radius:var(--radius);font-size:12px;display:flex;gap:16px;flex-wrap:wrap;">
+    <span><strong>Grade:</strong> ${sk.grade}</span><span><strong>PRETREAT:</strong> ${sk.pretreat}</span>
+    <span><strong>Width Group:</strong> ${sk.width}</span><span><strong>Alloy:</strong> ${sk.alloy}</span>
+    <span><strong>Description:</strong> ${sk.desc}</span>
+  </div>`;
+
+  let html=ctx+`<div style="font-size:11px;color:var(--text-light);margin-bottom:8px;display:flex;gap:14px;">
+    <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#DCFCE7;display:inline-block;"></span>Actual (delivered)</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#DBEAFE;display:inline-block;"></span>Forecast (planned)</span>
+  </div>
+  <table class="drill-table"><thead><tr><th>Week</th><th>Date</th><th>Type</th><th class="mono" style="text-align:right">Demand Qty (MT)</th></tr></thead><tbody>`;
+  sk.vals.forEach((v,wi)=>{
+    const w=WEEKS[wi];
+    const cellCls=w.actual?'act-cell':'fct-cell';
+    const typeBadge=w.actual
+      ?`<span style="background:#F0FDF4;color:#065F46;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;">Actual</span>`
+      :`<span style="background:#EFF6FF;color:#1E40AF;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;">Forecast</span>`;
+    html+=`<tr>
+      <td class="${cellCls}" style="font-weight:700;">${w.label}</td>
+      <td class="${cellCls}" style="color:var(--text-light)">${w.date}</td>
+      <td class="${cellCls}">${typeBadge}</td>
+      <td class="mono ${cellCls}" style="text-align:right;font-weight:700;">${v?v.toLocaleString():'–'}</td>
+    </tr>`;
+  });
+  const total=sk.vals.reduce((a,b)=>a+(b||0),0);
+  html+=`<tr style="background:var(--bg);font-weight:800;"><td colspan="3" style="color:var(--navy);">Total</td><td class="mono" style="text-align:right;color:var(--navy);">${total.toLocaleString()}</td></tr>`;
+  html+=`</tbody></table>`;
+  document.getElementById('modal-sku-content').innerHTML=html;
+}
+function openSkuModal(row,isGA){openSkuModalDirect(row,isGA);}
+function closeSkuModal(){document.getElementById('sku-modal').classList.remove('open');}
+
+function renderDemand(){
+  const isGA=demandView==='GA', isFord=demandView==='Ford', isCombined=demandView==='Combined';
+  document.getElementById('demand-table-title').textContent=demandView+' Weekly Demand';
+  if(isCombined){renderDemandCombined();return;}
+
+  const allGroups=isGA?DEMAND_GA:DEMAND_FORD;
+  const totalGroups=allGroups.length;
+  const start=(demandPage-1)*demandPageSize;
+  const groups=allGroups.slice(start,start+demandPageSize);
+  const pages=Math.max(1,Math.ceil(totalGroups/demandPageSize));
+
+  document.getElementById('demand-pag-info').textContent=`Showing ${start+1}–${Math.min(start+groups.length,totalGroups)} of ${totalGroups} groups`;
+  document.getElementById('demand-page-num').textContent=demandPage+' / '+pages;
+
+  const fixedCols=isGA?['Customer','Grade','Width Group','CM Plant']:['Grade','PRETREAT','Width Group','Alloy Spec GR'];
+  const aCount=WEEKS.filter(w=>w.actual).length;
+  const fCount=WEEKS.filter(w=>!w.actual).length;
+
+  // ── Group-row header (spans) ──
+  const gH=document.getElementById('demand-thead-group');gH.innerHTML='';
+  // expand btn + fixed cols
+  const thExp=document.createElement('th');gH.appendChild(thExp);
+  fixedCols.forEach(()=>{const th=document.createElement('th');gH.appendChild(th);});
+  const thA=document.createElement('th');thA.colSpan=aCount;thA.className='week-actual center';thA.textContent='▶ ACTUAL WEEKS';gH.appendChild(thA);
+  const thF=document.createElement('th');thF.colSpan=fCount;thF.className=(adminMode?'week-input':'week-forecast')+' center';thF.textContent='▶ FORECAST WEEKS'+(adminMode?' (Editable)':'');gH.appendChild(thF);
+
+  // ── Column headers ──
+  const cH=document.getElementById('demand-thead-cols');cH.innerHTML='';
+  const thExpC=document.createElement('th');thExpC.style.width='28px';cH.appendChild(thExpC);
+  fixedCols.forEach(c=>{const th=document.createElement('th');th.textContent=c;cH.appendChild(th);});
+  WEEKS.forEach(w=>{
+    const th=document.createElement('th');
+    th.className=w.actual?'week-actual center':(adminMode?'week-input center':'week-forecast center');
+    th.innerHTML=`<div>${w.label}</div><div style="font-weight:400;color:#94A3B8;font-size:9px">${w.date}</div>`;
+    cH.appendChild(th);
+  });
+
+  const tbody=document.getElementById('demand-tbody');tbody.innerHTML='';
+  const totalFixedCols=fixedCols.length+1; // +1 for expand btn col
+
+  // Ford "Your Value" admin row
+  if(isFord&&adminMode){
+    const adminTr=document.createElement('tr');adminTr.className='ford-admin-row';
+    const tdLabel=document.createElement('td');tdLabel.colSpan=totalFixedCols;
+    tdLabel.innerHTML='<span style="display:inline-flex;align-items:center;gap:6px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Your Value <span style="font-weight:400;font-size:9px;opacity:0.7;">(edit any week → recalculates all SKU splits)</span></span>';
+    adminTr.appendChild(tdLabel);
+    WEEKS.forEach((w,wi)=>{
+      const td=document.createElement('td');
+      const inp=document.createElement('input');inp.type='number';inp.className='week-input-cell';
+      inp.value=FORD_WEEKLY_TOTAL[wi]||'';inp.style.width='74px';
+      inp.style.background=w.actual?'#E8F5D8':'#F1F8E4';
+      inp.onchange=function(){
+        const nv=parseFloat(this.value)||0;
+        const ov=FORD_WEEKLY_TOTAL[wi]||1;
+        const ratio=nv/ov;
+        FORD_WEEKLY_TOTAL[wi]=nv;
+        DEMAND_FORD.forEach(g=>{g.skus.forEach(sk=>{sk.vals[wi]=Math.round((sk.vals[wi]||0)*ratio);});});
+        DEMAND_FORD.forEach(g=>{g.vals=g.skus[0].vals.map((_,wi2)=>g.skus.reduce((s,sk)=>s+(sk.vals[wi2]||0),0));});
+        renderDemand();
+      };
+      td.appendChild(inp);td.style.background=w.actual?'#E8F5D8':'#F1F8E4';
+      adminTr.appendChild(td);
+    });
+    tbody.appendChild(adminTr);
+  }
+
+  // ── Group rows + child SKU rows ──
+  groups.forEach((grp,gi)=>{
+    const grpId='dgrp-'+(isGA?'ga':'ford')+'-'+gi;
+    // Group totals
+    const groupTr=document.createElement('tr');groupTr.className='group-header';
+    groupTr.style.cursor='pointer';
+
+    // Expand btn
+    const tdExp=document.createElement('td');
+    tdExp.innerHTML=`<span class="expand-btn" id="${grpId}-btn">+</span>`;
+    groupTr.appendChild(tdExp);
+
+    // Fixed dimension cells
+    const dimVals=isGA?[grp.customer,grp.grade,grp.width,grp.plant]:[grp.grade,grp.pretreat,grp.width,grp.alloy];
+    dimVals.forEach((v,vi)=>{
+      const td=document.createElement('td');
+      td.textContent=v;
+      if(vi===0)td.style.fontWeight='800';
+      groupTr.appendChild(td);
+    });
+
+    // Weekly totals per group
+    WEEKS.forEach((w,wi)=>{
+      const td=document.createElement('td');td.className='mono';
+      const total=grp.vals[wi];
+      td.textContent=total?total.toLocaleString():'–';
+      td.style.background=w.actual?'#F0FDF4':'#EFF6FF';
+      td.style.fontWeight='700';
+      groupTr.appendChild(td);
+    });
+
+    // click to toggle children — bind on groupTr directly (element may not be in DOM yet)
+    groupTr.onclick=function(e){
+      if(e.target.classList.contains('expand-btn'))return;
+      const childRows=document.querySelectorAll(`.dchild-${grpId}`);
+      const isOpen=childRows[0]&&childRows[0].style.display!=='none';
+      childRows.forEach(r=>r.style.display=isOpen?'none':'table-row');
+      const btn=document.getElementById(grpId+'-btn');
+      if(btn)btn.textContent=isOpen?'+':'−';
+    };
+
+    tbody.appendChild(groupTr);
+    // Now that groupTr is in DOM, bind expand-btn click
+    const btnEl=document.getElementById(grpId+'-btn');
+    if(btnEl){
+      btnEl.onclick=function(e){
+        e.stopPropagation();
+        const childRows=document.querySelectorAll(`.dchild-${grpId}`);
+        const isOpen=childRows[0]&&childRows[0].style.display!=='none';
+        childRows.forEach(r=>r.style.display=isOpen?'none':'table-row');
+        this.textContent=isOpen?'+':'−';
+      };
+    }
+
+    // ── Child SKU rows ──
+    grp.skus.forEach((sk,si)=>{
+      const skuTr=document.createElement('tr');
+      skuTr.className=`dchild-${grpId}`;
+      skuTr.style.display='none';
+      skuTr.style.background='#FAFCFF';
+
+      // empty expand col
+      const tdExpC=document.createElement('td');tdExpC.style.borderRight='3px solid #78BE20';tdExpC.style.paddingLeft='20px';skuTr.appendChild(tdExpC);
+
+      // SKU + desc spans ALL fixed cols
+      const tdSkuCell=document.createElement('td');tdSkuCell.colSpan=fixedCols.length;
+      const rowData=JSON.stringify({...sk,customer:grp.customer,grade:grp.grade,width:grp.width,plant:grp.plant||'',pretreat:grp.pretreat||'',alloy:grp.alloy||''}).replace(/"/g,'&quot;');
+      tdSkuCell.innerHTML=`
+        <div style="display:flex;align-items:center;gap:10px;padding-left:10px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#162447;font-weight:700;">${sk.sku}</span>
+          <span style="font-size:10px;color:var(--text-light);">${sk.desc}</span>
+          <span onclick='openSkuModalDirect(${rowData},${isGA})' style="font-size:9px;font-weight:700;padding:1px 7px;border-radius:99px;background:#F1F8E4;color:#5A9A10;cursor:pointer;border:1px solid #c8e69a;white-space:nowrap;">⤢ Drill Down</span>
+        </div>`;
+      skuTr.appendChild(tdSkuCell);
+
+      // Weekly values for this SKU
+      WEEKS.forEach((w,wi)=>{
+        const td=document.createElement('td');td.className='mono';
+        const v=sk.vals[wi];
+        if(!w.actual&&adminMode&&isFord){
+          const inp=document.createElement('input');inp.type='number';inp.className='week-input-cell';
+          inp.value=v||'';inp.style.width='68px';
+          inp.oninput=function(){
+            this.classList.remove('valid','invalid');
+            if(this.value===''||isNaN(parseFloat(this.value)))this.classList.add('invalid');
+            else this.classList.add('valid');
+          };
+          td.appendChild(inp);td.style.background='#FFFBEB';
+        } else if(!w.actual&&adminMode&&isGA){
+          const inp=document.createElement('input');inp.type='number';inp.className='week-input-cell';
+          inp.value=v||'';inp.style.width='68px';
+          inp.oninput=function(){this.classList.remove('valid','invalid');if(this.value===''||isNaN(parseFloat(this.value)))this.classList.add('invalid');else this.classList.add('valid');};
+          td.appendChild(inp);td.style.background='#FFFBEB';
+        } else {
+          td.textContent=v?v.toLocaleString():'–';
+          if(!v)td.style.color='#CBD5E0';
+        }
+        td.style.background=td.style.background||(w.actual?'#F0FDF4':'#EFF6FF');
+        td.style.fontSize='11px';
+        skuTr.appendChild(td);
+      });
+
+      tbody.appendChild(skuTr);
+    });
+  });
+}
+
+function renderDemandCombined(){
+  const gH=document.getElementById('demand-thead-group');gH.innerHTML='';
+  const cH=document.getElementById('demand-thead-cols');cH.innerHTML='';
+  const tbody=document.getElementById('demand-tbody');tbody.innerHTML='';
+  document.getElementById('demand-pag-info').textContent=`Showing 1–${DEMAND_COMBINED.length} of ${DEMAND_COMBINED.length} rows`;
+  document.getElementById('demand-page-num').textContent='1 / 1';
+
+  // Fixed cols
+  ['SKU/Product','Customer','Alloy/Grade','Width Group'].forEach(c=>{
+    const th1=document.createElement('th');gH.appendChild(th1);
+    const th2=document.createElement('th');th2.textContent=c;cH.appendChild(th2);
+  });
+
+  // Ford group header
+  const thFordG=document.createElement('th');
+  thFordG.colSpan=WEEKS.length;
+  thFordG.style.cssText='background:#EBF4FF;color:#1E40AF;text-align:center;font-weight:800;font-size:10px;letter-spacing:0.5px;';
+  thFordG.textContent='▶ FORD DEMAND';
+  gH.appendChild(thFordG);
+
+  // GA group header
+  const thGAG=document.createElement('th');
+  thGAG.colSpan=WEEKS.length;
+  thGAG.style.cssText='background:#F1F8E4;color:#5A9A10;text-align:center;font-weight:800;font-size:10px;letter-spacing:0.5px;';
+  thGAG.textContent='▶ GA DEMAND';
+  thGAG.style.background='#F1F8E4';thGAG.style.color=var_novelis_green2;thGAG.style.textAlign='center';
+  gH.appendChild(thGAG);
+
+  // Ford week cols
+  WEEKS.forEach(w=>{
+    const th=document.createElement('th');
+    th.className=w.actual?'week-actual center':'week-forecast center';
+    th.style.background=w.actual?'#DBEAFE':'#EFF6FF';
+    th.innerHTML=`<div>${w.label}</div><div style="font-weight:400;font-size:9px;color:#94A3B8">${w.date}</div>`;
+    cH.appendChild(th);
+  });
+  // GA week cols
+  WEEKS.forEach(w=>{
+    const th=document.createElement('th');
+    th.style.background=w.actual?'#DCFCE7':'#F1F8E4';
+    th.style.color=w.actual?'#065F46':'#4A7A10';
+    th.style.fontSize='9.5px';th.style.fontWeight='700';th.style.textTransform='uppercase';
+    th.innerHTML=`<div>${w.label}</div><div style="font-weight:400;font-size:9px;opacity:0.7">${w.date}</div>`;
+    cH.appendChild(th);
+  });
+
+  DEMAND_COMBINED.forEach(r=>{
+    const tr=document.createElement('tr');
+    [r.sku,r.customer,r.alloy,r.width].forEach((v,i)=>{
+      const td=document.createElement('td');
+      if(i===0)td.innerHTML=`<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);">${v}</span>`;
+      else td.textContent=v;
+      tr.appendChild(td);
+    });
+    // Ford weeks - use fordWeekly or fordQty distributed
+    WEEKS.forEach(w=>{
+      const td=document.createElement('td');td.className='mono';
+      const base=r.fordQty||0;
+      const val=base?Math.round(base*(w.actual?0.38:0.12)):0;
+      td.textContent=val?val.toLocaleString():'–';
+      td.style.background=w.actual?'#DBEAFE':'#EFF6FF';
+      if(!val)td.style.color='#CBD5E0';
+      tr.appendChild(td);
+    });
+    // GA weeks
+    WEEKS.forEach(w=>{
+      const td=document.createElement('td');td.className='mono';
+      const base=r.gaQty||0;
+      const val=base?Math.round(base*(w.actual?0.38:0.12)):0;
+      td.textContent=val?val.toLocaleString():'–';
+      td.style.background=w.actual?'#DCFCE7':'#F1F8E4';
+      if(!val)td.style.color='#CBD5E0';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// hack for CSS var in JS
+const var_novelis_green2='#5A9A10';
+
+// ═══════════════════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════════════════
+const INV_SUBCATS={all:['All Sub Categories'],FG:['All','WIP','Ready'],PCC:['All','WIP','Non-WIP'],HB:['All','Allocated','Proportionally Allocated']};
+function updateSubcat(){
+  const cat=document.getElementById('inv-cat-filter').value;
+  const sub=document.getElementById('inv-subcat-filter');sub.innerHTML='';
+  (INV_SUBCATS[cat]||INV_SUBCATS.all).forEach(opt=>{const o=document.createElement('option');o.textContent=opt;sub.appendChild(o);});
+}
+function setInvView(v,btn){
+  invView=v;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
+
+function catBadge(cat,subcat){
+  const catCls=cat==='FG'?'cat-fg':cat==='PCC'?'cat-pcc':'cat-hb';
+  let hbCls='';
+  if(cat==='HB'){if(subcat.includes('Prop'))hbCls=' hb-prop';else if(subcat.includes('Non'))hbCls=' hb-non';else hbCls=' hb-allocated';}
+  return `<span class="badge ${catCls}${hbCls}" style="font-size:9px">${cat}</span> <span style="font-size:11px">${subcat}</span>`;
+}
+
+function renderInventory(){
+  document.getElementById('inv-table-title').textContent=invView+' Inventory View';
+  const wrapper=document.getElementById('inv-table-wrapper');
+
+  if(invView==='Combined'){
+    wrapper.innerHTML=`<table class="data-table"><thead><tr>
+      <th>SKU / Product</th><th>Customer</th><th>Alloy / Grade</th><th>Width Group</th>
+      <th>Category</th><th>Sub Category</th>
+      <th class="center" style="background:#EBF4FF;color:#1E40AF">Ford Qty (MT)</th>
+      <th class="center" style="background:#F0FDF4;color:#065F46">GA Qty (MT)</th>
+    </tr></thead><tbody>
+    ${INV_COMBINED.map(r=>{
+      const catCls=r.cat==='FG'?'cat-fg':r.cat==='PCC'?'cat-pcc':'cat-hb';
+      const hbCls=r.cat==='HB'?(r.subcat.includes('Prop')?'hb-prop':r.subcat.includes('Non')?'hb-non':'hb-allocated'):'';
+      return `<tr>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.sku}</td>
+        <td>${r.customer}</td><td>${r.alloy}</td><td>${r.width}</td>
+        <td><span class="badge ${catCls}" style="font-size:9px">${r.cat}</span></td>
+        <td><span class="badge ${hbCls||catCls}" style="font-size:9px">${r.subcat}</span></td>
+        <td class="mono" style="background:#EBF4FF;text-align:right">${r.ford?r.ford.toLocaleString():'–'}</td>
+        <td class="mono" style="background:#F0FDF4;text-align:right">${r.ga?r.ga.toLocaleString():'–'}</td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+    return;
+  }
+
+  const data=invView==='Ford'?INV_FORD:INV_GA;
+  const isFord=invView==='Ford';
+
+  let html=`<table class="data-table"><thead><tr>
+    <th style="width:22px"></th>`;
+  if(isFord){
+    html+=`<th>Grade</th><th>Pretreat</th><th>Category</th><th>Sub Category</th><th>Width Group</th><th>Alloy Spec GR</th><th>Business Group</th><th class="center">Qty (MT)</th>`;
+  } else {
+    html+=`<th>Customer</th><th>Grade</th><th>CM Plant</th><th>Width Group</th><th>Category</th><th>Sub Category</th><th class="center">Qty (MT)</th>`;
+  }
+  html+=`</tr></thead><tbody>`;
+
+  data.forEach((grp,gi)=>{
+    const totalQty=grp.children.reduce((a,c)=>a+c.qty,0);
+    html+=`<tr class="group-header" onclick="toggleGroup(${gi},'inv')">
+      <td><span class="expand-btn" id="inv-expand-${gi}">+</span></td>`;
+    if(isFord){
+      html+=`<td style="font-weight:800;color:var(--navy)">${grp.grade}</td>
+        <td>${grp.pretreat}</td><td><span class="badge badge-grey" style="font-size:9px">—</span></td>
+        <td><span class="badge badge-grey" style="font-size:9px">—</span></td>
+        <td>${grp.width}</td><td style="font-family:'JetBrains Mono',monospace;font-size:10px">${grp.alloy}</td>
+        <td>${grp.biz}</td>`;
+    } else {
+      html+=`<td style="font-weight:800;color:var(--navy)">${grp.customer}</td>
+        <td>${grp.grade}</td><td>${grp.plant}</td><td>${grp.width}</td>
+        <td><span class="badge badge-grey" style="font-size:9px">—</span></td>
+        <td><span class="badge badge-grey" style="font-size:9px">—</span></td>`;
+    }
+    html+=`<td class="mono" style="font-weight:800">${totalQty.toLocaleString()}</td></tr>`;
+    grp.children.forEach(child=>{
+      const catCls=child.cat==='FG'?'cat-fg':child.cat==='PCC'?'cat-pcc':'cat-hb';
+      const hbCls=child.cat==='HB'?(child.subcat.includes('Prop')?'hb-prop':child.subcat.includes('Non A')?'hb-non':'hb-allocated'):'';
+      html+=`<tr class="child-row" data-group="${gi}" data-table="inv">
+        <td></td>`;
+      if(isFord){
+        html+=`<td colspan="2" style="padding-left:30px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent)">${child.sku}</td>
+          <td><span class="badge ${catCls}" style="font-size:9px">${child.cat}</span></td>
+          <td><span class="badge ${hbCls||catCls}" style="font-size:9px">${child.subcat}</span></td>
+          <td colspan="3"></td>`;
+      } else {
+        html+=`<td colspan="2" style="padding-left:30px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent)">${child.sku}</td>
+          <td></td><td></td>
+          <td><span class="badge ${catCls}" style="font-size:9px">${child.cat}</span></td>
+          <td><span class="badge ${hbCls||catCls}" style="font-size:9px">${child.subcat}</span></td>`;
+      }
+      html+=`<td class="mono">${child.qty.toLocaleString()}</td></tr>`;
+    });
+  });
+  html+='</tbody></table>';
+  wrapper.innerHTML=html;
+}
+
+function toggleGroup(gi,tbl){
+  const rows=document.querySelectorAll(`tr[data-group="${gi}"][data-table="${tbl}"]`);
+  const btn=document.getElementById((tbl||'inv')+'-expand-'+gi);
+  const exp=rows[0]&&rows[0].classList.contains('expanded');
+  rows.forEach(r=>r.classList.toggle('expanded',!exp));
+  if(btn)btn.textContent=exp?'+':'−';
+}
+
+// ═══════════════════════════════════════════════════════════
+// SUPPLY
+// ═══════════════════════════════════════════════════════════
+function supplyUpload(){alert('File picker would open. Upload your Excel template with supply data.');}
+function addSupplier(){
+  const name=prompt('Enter new supplier name:');
+  if(name&&name.trim()){SUPPLIERS.push({name:name.trim(),status:'amber'});renderSupply();}
+}
+function saveSupplyEdits(){alert('Supply data saved successfully.');}
+
+function renderSupply(){
+  const list=document.getElementById('supplier-list');
+  list.innerHTML=SUPPLIERS.map((s,i)=>`
+    <div class="supplier-item ${i===activeSupplier?'active':''}" onclick="selectSupplier(${i})">
+      ${s.name}<span class="s-dot" style="background:var(--${s.status})"></span>
+    </div>`).join('');
+
+  // Reset summary panel item style (no supplier selected look)
+  const spi=document.getElementById('summary-panel-item');
+  if(activeSupplier===-1){
+    spi.style.background='rgba(120,190,32,0.12)';spi.style.color='var(--navy)';spi.style.borderLeft='2px solid #78BE20';
+  } else {
+    spi.style.background='';spi.style.color='';spi.style.borderLeft='';
+  }
+
+  if(activeSupplier===-1){return;} // summary mode, don't render schedule
+
+  const fixedCols=['SKU','Grade','Gauge','Width','Width Grp','Description'];
+  const editCols=['Production','OSW Approval','Ford Alloc%','Qual Conf','Sup Confirm','Ford Apprvd','GA Apprvd'];
+
+  const gH=document.getElementById('supply-thead-group');gH.innerHTML='';
+  const cH=document.getElementById('supply-thead-cols');cH.innerHTML='';
+
+  const thFix=document.createElement('th');thFix.colSpan=fixedCols.length;thFix.textContent='SKU Information';thFix.style.background='#EBF0F8';gH.appendChild(thFix);
+  WEEKS.forEach(w=>{
+    const th=document.createElement('th');
+    th.colSpan=editCols.length+2; // +2 for Ford Avail + GA Avail per week
+    th.className=(w.actual?'week-actual':'week-input')+' center';
+    th.textContent=`${w.label} · ${w.date}`;gH.appendChild(th);
+  });
+
+  fixedCols.forEach(c=>{const th=document.createElement('th');th.textContent=c;cH.appendChild(th);});
+  // per-week editable group headers
+  WEEKS.forEach(w=>{
+    editCols.forEach((f,fi)=>{
+      const th=document.createElement('th');th.textContent=f;
+      if(fi===5){th.style.cssText='background:#E8F1FF;color:#1E40AF;font-size:9px;';}
+      else if(fi===6){th.style.cssText='background:#F1F8E4;color:#4A7A10;font-size:9px;';}
+      else th.className=w.actual?'week-actual':'week-input';
+      cH.appendChild(th);
+    });
+    ['Ford Avail','GA Avail'].forEach(c=>{
+      const th=document.createElement('th');th.textContent=c;
+      th.style.cssText='background:#F0FDF4;color:#065F46;font-size:9px;font-weight:700;';cH.appendChild(th);
+    });
+  });
+
+  const tbody=document.getElementById('supply-tbody');tbody.innerHTML='';
+  SUPPLY_ROWS.forEach(row=>{
+    const tr=document.createElement('tr');
+    [row.sku,row.grade,row.gauge,row.width,row.wg,row.desc].forEach(v=>{
+      const td=document.createElement('td');
+      if(v===row.sku)td.innerHTML=`<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--navy)">${v}</span>`;
+      else td.textContent=v;
+      tr.appendChild(td);
+    });
+    WEEKS.forEach((w,wi)=>{
+      const rowFields=[
+        {val:row.prod[wi],editable:adminMode,type:'number'},
+        {val:row.osw[wi],editable:adminMode,type:'number'},
+        {val:row.fordAlloc[wi]+'%',editable:adminMode,type:'text'},
+        {val:row.qconf[wi]+'%',editable:adminMode,type:'text'},
+        {val:row.sconf[wi],editable:adminMode,type:'number'},
+        {val:row.fordAppr[wi]+'%',editable:adminMode,type:'text',hl:'ford'},
+        {val:row.gaAppr[wi]+'%',editable:adminMode,type:'text',hl:'ga'},
+      ];
+      rowFields.forEach((f,fi)=>{
+        const td=document.createElement('td');
+        if(f.hl==='ford')td.style.background='#E8F1FF';
+        else if(f.hl==='ga')td.style.background='#F1F8E4';
+        else td.style.background=w.actual?'#F9FFFE':'#FFFBEB';
+        if(f.editable){
+          const inp=document.createElement('input');inp.type=f.type||'text';inp.className='week-input-cell';
+          inp.value=f.val||'';inp.style.width='56px';
+          if(f.hl==='ford')inp.style.borderColor='#93C5FD';
+          if(f.hl==='ga')inp.style.borderColor='#78BE20';
+          inp.onchange=()=>{document.getElementById('supply-save-btn').style.display='inline-flex';};
+          td.appendChild(inp);
+        } else {
+          const qv=parseFloat(f.val);
+          if(fi===3){td.innerHTML=`<span class="${qv>94?'conf-high':qv>89?'conf-mid':'conf-low'}">${f.val}</span>`;td.className='center';}
+          else if(fi===4){td.innerHTML=`<span class="${qv>=4.5?'conf-high':qv>=4.0?'conf-mid':'conf-low'}">${f.val}</span>`;td.className='center';}
+          else{td.textContent=f.val;td.className='mono';}
+        }
+        tr.appendChild(td);
+      });
+      // Computed: Ford Avail = prod * fordAlloc% * fordAppr%; GA Avail = prod * (1-fordAlloc%) * gaAppr%
+      const prod=row.prod[wi];
+      const fa=Math.round(prod*(row.fordAlloc[wi]/100)*(row.fordAppr[wi]/100));
+      const ga=Math.round(prod*(1-row.fordAlloc[wi]/100)*(row.gaAppr[wi]/100));
+      [fa,ga].forEach(v=>{
+        const td=document.createElement('td');td.className='mono';td.textContent=v.toLocaleString();
+        td.style.cssText='background:#F0FDF4;font-weight:700;color:#065F46;text-align:right;';
+        tr.appendChild(td);
+      });
+    });
+    tbody.appendChild(tr);
+  });
+  document.getElementById('supply-table-title').textContent=`${SUPPLIERS[activeSupplier].name} — Weekly Supply Schedule`;
+}
+
+function selectSummary(){
+  // Deactivate all supplier items
+  document.querySelectorAll('.supplier-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('summary-panel-item').style.background='rgba(120,190,32,0.12)';
+  document.getElementById('summary-panel-item').style.color='var(--navy)';
+  document.getElementById('summary-panel-item').style.borderLeft='2px solid #78BE20';
+  document.getElementById('supply-table-title').textContent='All Suppliers — Available Material Summary';
+  document.getElementById('supply-save-btn').style.display='none';
+  // Show summary, hide schedule
+  document.getElementById('supply-schedule-view').style.display='none';
+  document.getElementById('supply-summary-view').style.display='flex';
+  document.getElementById('supply-summary-view').style.flexDirection='column';
+  activeSupplier=-1;
+  renderSupplySummary();
+}
+
+function renderSupplySummary(){
+  const allRows=SUPPLY_ROWS;
+  const total=allRows.length;
+  const start=(supplySummaryPage-1)*supplySummaryPageSize;
+  const rows=allRows.slice(start,start+supplySummaryPageSize);
+  const pages=Math.max(1,Math.ceil(total/supplySummaryPageSize));
+  const mults=[1.0,0.85,0.72,0.68,0.91,0.45,0.63,0.77,0.82,0.95,0.88,0.74];
+
+  const sumTable=document.getElementById('supply-summary-table');
+  let html=`<thead>
+    <tr>
+      <th rowspan="2" style="background:#EBF0F8;min-width:140px;position:sticky;left:0;z-index:6;">SKU</th>
+      <th rowspan="2" style="background:#EBF0F8;">Grade</th>
+      <th rowspan="2" style="background:#EBF0F8;">Description</th>
+      <th rowspan="2" style="background:#EBF0F8;">Width Grp</th>
+      <th rowspan="2" style="background:#EBF0F8;text-align:center;">Ford : GA Split</th>`;
+  WEEKS.forEach(w=>{
+    html+=`<th colspan="2" class="${w.actual?'week-actual':'week-forecast'} center">${w.label} · ${w.date}</th>`;
+  });
+  html+=`<th rowspan="2" style="background:#F1F8E4;color:#5A9A10;text-align:center;font-size:9.5px;">Total Ford</th>
+         <th rowspan="2" style="background:#E8F1FF;color:#1E40AF;text-align:center;font-size:9.5px;">Total GA</th>
+  </tr><tr>`;
+  WEEKS.forEach(w=>{
+    const fbg=w.actual?'#DBEAFE':'#EFF6FF';const ftc=w.actual?'#1E40AF':'#1E3A8A';
+    const gbg=w.actual?'#DCFCE7':'#F1F8E4';const gtc=w.actual?'#065F46':'#14532D';
+    html+=`<th style="background:${fbg};color:${ftc};font-size:9px;padding:4px 7px;white-space:nowrap;">Ford (MT)</th>`;
+    html+=`<th style="background:${gbg};color:${gtc};font-size:9px;padding:4px 7px;white-space:nowrap;">GA (MT)</th>`;
+  });
+  html+=`</tr></thead><tbody>`;
+
+  let grandFord=0,grandGA=0;
+  rows.forEach((r,ri)=>{
+    const skuIdx=SUPPLY_ROWS.indexOf(r);
+    let rowFord=0,rowGA=0;
+    const weekCells=WEEKS.map((w,wi)=>{
+      const prod=r.prod[wi], fa_pct=r.fordAlloc[wi]/100, fa_appr=r.fordAppr[wi]/100, ga_appr=r.gaAppr[wi]/100;
+      let tFord=0,tGA=0;
+      mults.forEach((m,si)=>{const sm=SUPPLIER_MULTS[si][skuIdx%8]||m;tFord+=Math.round(prod*sm*fa_pct*fa_appr);tGA+=Math.round(prod*sm*(1-fa_pct)*ga_appr);});
+      rowFord+=tFord;rowGA+=tGA;
+      const fbg=w.actual?'#DBEAFE':'#EFF6FF';const gbg=w.actual?'#DCFCE7':'#F1F8E4';
+      return `<td class="mono" style="background:${fbg};color:#1E40AF;text-align:right;">${tFord.toLocaleString()}</td><td class="mono" style="background:${gbg};color:#065F46;text-align:right;">${tGA.toLocaleString()}</td>`;
+    }).join('');
+    grandFord+=rowFord;grandGA+=rowGA;
+    const totalQty=rowFord+rowGA;
+    const fordPct=totalQty?Math.round(rowFord/totalQty*100):0;
+    const gaPct=100-fordPct;
+    const splitBar=`<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;width:80px;margin:auto;">
+      <div style="width:${fordPct}%;background:#3B82F6;"></div>
+      <div style="width:${gaPct}%;background:#78BE20;"></div>
+    </div><div style="font-size:9px;text-align:center;color:var(--text-light);margin-top:2px;">${fordPct}% F · ${gaPct}% G</div>`;
+    html+=`<tr style="cursor:pointer;" onclick="openSupplySkuModal('${r.sku}',${skuIdx})" title="Click to see per-supplier breakdown">
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--navy);position:sticky;left:0;background:#fff;z-index:2;">
+        <span style="display:flex;align-items:center;gap:6px;">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#78BE20" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          ${r.sku}
+        </span>
+      </td>
+      <td>${r.grade}</td><td style="font-size:11px;color:var(--text-light);">${r.desc}</td><td>${r.wg}</td>
+      <td style="padding:4px 8px;">${splitBar}</td>
+      ${weekCells}
+      <td class="mono" style="background:#F1F8E4;color:#5A9A10;text-align:right;font-weight:800;">${rowFord.toLocaleString()}</td>
+      <td class="mono" style="background:#E8F1FF;color:#1E40AF;text-align:right;font-weight:800;">${rowGA.toLocaleString()}</td>
+    </tr>`;
+  });
+  // Grand total row
+  if(rows.length){
+    html+=`<tr style="background:#F5F7FA;font-weight:800;border-top:2px solid var(--border);">
+      <td colspan="4" style="font-size:11px;color:var(--navy);padding-left:12px;position:sticky;left:0;background:#F5F7FA;z-index:2;">Total (${rows.length} SKUs shown)</td>
+      <td></td>
+      ${WEEKS.map(()=>`<td></td><td></td>`).join('')}
+      <td class="mono" style="background:#F1F8E4;color:#5A9A10;text-align:right;font-size:13px;">${grandFord.toLocaleString()}</td>
+      <td class="mono" style="background:#E8F1FF;color:#1E40AF;text-align:right;font-size:13px;">${grandGA.toLocaleString()}</td>
+    </tr>`;
+  }
+  html+=`</tbody>`;
+  sumTable.innerHTML=html;
+
+  // Pagination bar
+  let pb=document.getElementById('supply-summary-pag');
+  if(!pb){
+    pb=document.createElement('div');pb.id='supply-summary-pag';pb.className='pagination-bar';
+    document.getElementById('supply-summary-view').appendChild(pb);
+  }
+  pb.innerHTML=`
+    <span style="font-size:11px;color:var(--text-light);">Showing ${start+1}–${Math.min(start+rows.length,total)} of ${total} SKUs · <span style="color:var(--novelis-green2);font-weight:700;">Click any row to see supplier breakdown</span></span>
+    <div class="pagination-btns">
+      <button class="page-btn" onclick="changeSSPage(-1)" ${supplySummaryPage===1?'disabled':''}>‹ Prev</button>
+      ${Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===supplySummaryPage?'active':''}" onclick="goSSPage(${i+1})">${i+1}</button>`).join('')}
+      <button class="page-btn" onclick="changeSSPage(1)" ${supplySummaryPage===pages?'disabled':''}>Next ›</button>
+    </div>
+    <select class="filter-select" style="width:110px;padding:3px 7px;font-size:11px;" onchange="setSSPageSize(this.value)">
+      <option value="5" ${supplySummaryPageSize===5?'selected':''}>5 / page</option>
+      <option value="8" ${supplySummaryPageSize===8?'selected':''}>8 / page</option>
+      <option value="20" ${supplySummaryPageSize===20?'selected':''}>All</option>
+    </select>`;
+}
+function changeSSPage(d){supplySummaryPage=Math.max(1,Math.min(Math.ceil(SUPPLY_ROWS.length/supplySummaryPageSize),supplySummaryPage+d));renderSupplySummary();}
+function goSSPage(p){supplySummaryPage=p;renderSupplySummary();}
+function setSSPageSize(v){supplySummaryPageSize=parseInt(v);supplySummaryPage=1;renderSupplySummary();}
+
+function openSupplySkuModal(sku, skuIdx){
+  const r=SUPPLY_ROWS[skuIdx];
+  if(!r)return;
+  document.getElementById('supply-sku-modal').classList.add('open');
+  document.getElementById('supply-modal-title').textContent=`Supplier Breakdown · ${sku}`;
+  document.getElementById('supply-modal-meta').textContent=`${r.grade} · ${r.desc} · ${r.wg} Width Group · All ${SUPPLIERS.length} Suppliers`;
+
+  // Compute per-supplier contributions
+  const supplierData=SUPPLIERS.map((s,si)=>{
+    const mult=SUPPLIER_MULTS[si][skuIdx%8]||SUPPLIER_MULTS[si][0];
+    const fordArr=WEEKS.map((_,wi)=>Math.round(r.prod[wi]*mult*(r.fordAlloc[wi]/100)*(r.fordAppr[wi]/100)));
+    const gaArr=WEEKS.map((_,wi)=>Math.round(r.prod[wi]*mult*(1-r.fordAlloc[wi]/100)*(r.gaAppr[wi]/100)));
+    const tF=fordArr.reduce((a,b)=>a+b,0);
+    const tG=gaArr.reduce((a,b)=>a+b,0);
+    return {name:s.name,status:s.status,region:s.region,fordArr,gaArr,tF,tG,total:tF+tG,mult};
+  });
+  const grandF=supplierData.reduce((a,b)=>a+b.tF,0);
+  const grandG=supplierData.reduce((a,b)=>a+b.tG,0);
+  const grandT=grandF+grandG;
+
+  // KPI strip
+  const kpis=document.getElementById('supply-modal-kpis');
+  kpis.innerHTML=`
+    <div style="flex:1;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Total Ford Avail</div>
+      <div style="font-size:20px;font-weight:800;color:#1E40AF;font-family:'JetBrains Mono',monospace;">${grandF.toLocaleString()}</div>
+      <div style="font-size:10px;color:var(--text-light);">MT · All Weeks</div>
+    </div>
+    <div style="flex:1;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Total GA Avail</div>
+      <div style="font-size:20px;font-weight:800;color:#065F46;font-family:'JetBrains Mono',monospace;">${grandG.toLocaleString()}</div>
+      <div style="font-size:10px;color:var(--text-light);">MT · All Weeks</div>
+    </div>
+    <div style="flex:1;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Active Suppliers</div>
+      <div style="font-size:20px;font-weight:800;color:var(--navy);font-family:'JetBrains Mono',monospace;">${supplierData.filter(s=>s.total>0).length}</div>
+      <div style="font-size:10px;color:var(--text-light);">of ${SUPPLIERS.length} suppliers</div>
+    </div>
+    <div style="flex:1;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Top Contributor</div>
+      <div style="font-size:14px;font-weight:800;color:var(--navy);">${supplierData.sort((a,b)=>b.total-a.total)[0].name}</div>
+      <div style="font-size:10px;color:var(--text-light);">${grandT?Math.round(supplierData[0].total/grandT*100):0}% of total volume</div>
+    </div>`;
+  supplierData.sort((a,b)=>b.total-a.total); // re-sort descending
+
+  // Build table
+  let th=`<thead><tr>
+    <th style="background:#EBF0F8;min-width:120px;">Supplier</th>
+    <th style="background:#EBF0F8;text-align:center;">Status</th>
+    <th style="background:#EBF0F8;text-align:center;">Region</th>`;
+  WEEKS.forEach(w=>{
+    th+=`<th colspan="2" class="${w.actual?'week-actual':'week-forecast'} center" style="font-size:9px;">${w.label}<br><span style="font-weight:400;opacity:0.7">${w.date}</span></th>`;
+  });
+  th+=`<th style="background:#F1F8E4;color:#5A9A10;text-align:center;">Total Ford</th>
+       <th style="background:#E8F1FF;color:#1E40AF;text-align:center;">Total GA</th>
+       <th style="background:#F5F7FA;text-align:center;">Share</th>
+  </tr><tr>
+    <th style="background:#EBF0F8;"></th><th style="background:#EBF0F8;"></th><th style="background:#EBF0F8;"></th>`;
+  WEEKS.forEach(w=>{
+    const fbg=w.actual?'#DBEAFE':'#EFF6FF';const gbg=w.actual?'#DCFCE7':'#F1F8E4';
+    th+=`<th style="background:${fbg};color:#1E40AF;font-size:8.5px;padding:3px 5px;">Ford</th>`;
+    th+=`<th style="background:${gbg};color:#065F46;font-size:8.5px;padding:3px 5px;">GA</th>`;
+  });
+  th+=`<th style="background:#F1F8E4;"></th><th style="background:#E8F1FF;"></th><th style="background:#F5F7FA;"></th></tr></thead><tbody>`;
+
+  let rows2='';
+  supplierData.forEach(s=>{
+    const statusColor=s.status==='green'?'#059669':s.status==='amber'?'#D97706':'#DC2626';
+    const statusLabel=s.status==='green'?'Active':s.status==='amber'?'Partial':'At Risk';
+    const share=grandT?Math.round(s.total/grandT*100):0;
+    const barW=share;
+    const rowBg=s.status==='red'?'#FFF8F8':s.status==='amber'?'#FFFDF5':'';
+    let weekCells='';
+    s.fordArr.forEach((fv,wi)=>{
+      const gv=s.gaArr[wi];
+      const w=WEEKS[wi];
+      const fbg=w.actual?'#F0F6FF':'#F7FAFF';const gbg=w.actual?'#F0FDF4':'#F7FEF9';
+      weekCells+=`<td class="mono" style="background:${fbg};color:#1E40AF;text-align:right;font-size:11px;">${fv?fv.toLocaleString():'—'}</td>`;
+      weekCells+=`<td class="mono" style="background:${gbg};color:#065F46;text-align:right;font-size:11px;">${gv?gv.toLocaleString():'—'}</td>`;
+    });
+    rows2+=`<tr style="background:${rowBg}">
+      <td style="font-weight:700;font-size:12px;">${s.name}</td>
+      <td style="text-align:center;"><span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;background:${statusColor}20;color:${statusColor};">${statusLabel}</span></td>
+      <td style="text-align:center;font-size:11px;color:var(--text-light);">${s.region}</td>
+      ${weekCells}
+      <td class="mono" style="background:#F1F8E4;color:#5A9A10;text-align:right;font-weight:700;">${s.tF?s.tF.toLocaleString():'—'}</td>
+      <td class="mono" style="background:#E8F1FF;color:#1E40AF;text-align:right;font-weight:700;">${s.tG?s.tG.toLocaleString():'—'}</td>
+      <td style="background:#F5F7FA;padding:6px 10px;min-width:90px;">
+        <div style="font-size:10px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:3px;">${share}%</div>
+        <div style="height:6px;background:#E2E8F0;border-radius:99px;overflow:hidden;">
+          <div style="width:${barW}%;height:100%;background:${s.status==='red'?'#EF4444':s.status==='amber'?'#F59E0B':'#78BE20'};border-radius:99px;"></div>
+        </div>
+      </td>
+    </tr>`;
+  });
+  // Total row
+  rows2+=`<tr style="background:var(--bg);font-weight:800;border-top:2px solid var(--border);">
+    <td colspan="3" style="color:var(--navy);font-size:12px;">Grand Total</td>
+    ${WEEKS.map((_,wi)=>{
+      const tF=supplierData.reduce((a,b)=>a+b.fordArr[wi],0);
+      const tG=supplierData.reduce((a,b)=>a+b.gaArr[wi],0);
+      const w=WEEKS[wi];
+      return `<td class="mono" style="background:#DBEAFE;color:#1E40AF;text-align:right;font-weight:800;">${tF.toLocaleString()}</td><td class="mono" style="background:#DCFCE7;color:#065F46;text-align:right;font-weight:800;">${tG.toLocaleString()}</td>`;
+    }).join('')}
+    <td class="mono" style="background:#F1F8E4;color:#5A9A10;text-align:right;font-size:13px;">${grandF.toLocaleString()}</td>
+    <td class="mono" style="background:#E8F1FF;color:#1E40AF;text-align:right;font-size:13px;">${grandG.toLocaleString()}</td>
+    <td style="background:#F5F7FA;text-align:center;font-size:11px;color:var(--text-light);">100%</td>
+  </tr>`;
+
+  document.getElementById('supply-modal-table').innerHTML=th+rows2+'</tbody>';
+}
+function closeSupplySkuModal(){document.getElementById('supply-sku-modal').classList.remove('open');}
+
+function selectSupplier(i){
+  activeSupplier=i;
+  // Reset summary panel style
+  const spi=document.getElementById('summary-panel-item');
+  spi.style.background='';spi.style.color='';spi.style.borderLeft='';
+  // Show schedule, hide summary
+  document.getElementById('supply-schedule-view').style.display='flex';
+  document.getElementById('supply-summary-view').style.display='none';
+  document.getElementById('supply-table-title').textContent=`${SUPPLIERS[i].name} — Weekly Supply Schedule`;
+  if(adminMode)document.getElementById('supply-save-btn').style.display='inline-flex';
+  renderSupply();
+}
+
+// ═══════════════════════════════════════════════════════════
+// NETTING (vertical: Demand / Inventory / Supply)
+// ═══════════════════════════════════════════════════════════
+function setNettingView(v,btn){
+  nettingView=v;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('kpi-weeks-supply').style.opacity=v==='Ford'?'1':'0.35';
+  closeDrawer();renderNetting();
+}
+
+function netCls(net){return net<-200?'net-shortage':net<0?'net-risk':'net-surplus';}
+
+function buildNettingFixedCols(isFord,isGA){
+  return isFord?['Grade','Width']:isGA?['Customer','Grade','Width']:['Grade','Width'];
+}
+
+function renderNettingSection(sectionId,type,rows,isFord,isGA){
+  const gId='netting-'+sectionId+'-group';
+  const cId='netting-'+sectionId+'-cols';
+  const bId='netting-'+sectionId+'-tbody';
+  const gH=document.getElementById(gId);const cH=document.getElementById(cId);const tbody=document.getElementById(bId);
+  gH.innerHTML='';cH.innerHTML='';tbody.innerHTML='';
+
+  const fixedCols=['SKU',...buildNettingFixedCols(isFord,isGA)];
+
+  fixedCols.forEach(c=>{
+    const th1=document.createElement('th');gH.appendChild(th1);
+    const th2=document.createElement('th');th2.textContent=c;cH.appendChild(th2);
+  });
+
+  const metricsByType={
+    demand:['Demand'],
+    inv:['FG Ready','FG WIP','PCC','HB Alloc','HB Prop','Total QI','Non-QI'],
+    supply:['Supply','Net','WoS'],
+  };
+  const metrics=metricsByType[type];
+
+  WEEKS.forEach(w=>{
+    const thG=document.createElement('th');
+    thG.colSpan=metrics.length;
+    thG.className=(w.actual?'week-actual':'week-forecast')+' center';
+    thG.textContent=`${w.label} · ${w.date}`;
+    gH.appendChild(thG);
+    metrics.forEach(m=>{
+      const th=document.createElement('th');
+      th.className=w.actual?'week-actual':'week-forecast';
+      th.textContent=m;cH.appendChild(th);
+    });
+  });
+
+  rows.forEach(row=>{
+    const tr=document.createElement('tr');tr.className='group-header';
+    const skuTd=document.createElement('td');
+    skuTd.innerHTML=`<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--novelis-green2);cursor:pointer;text-decoration:underline dotted;" onclick="openDrawer('${row.sku}')">${row.sku}</span>`;
+    tr.appendChild(skuTd);
+
+    const extraVals=isFord?[row.grade,row.width]:isGA?[row.customer,row.grade,row.width]:[row.grade,row.width];
+    extraVals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+
+    WEEKS.forEach((w,wi)=>{
+      const dem=row.demand?row.demand[wi]:0;
+      const qi=row.qi?row.qi[wi]:0;
+      const nqi=row.nqi?row.nqi[wi]:0;
+      const sup=row.supply?row.supply[wi]:0;
+      const net=(qi+sup)-dem;
+      const wos=row.wos?row.wos[wi]:null;
+      const skip=!w.actual&&wi===3;
+
+      if(type==='demand'){
+        // Single Demand column
+        const td=document.createElement('td');td.className='mono';
+        td.textContent=dem&&!skip?dem.toLocaleString():'–';
+        td.style.background=w.actual?'#F0FDF4':'#EFF6FF';
+        if(!dem||skip)td.style.color='#CBD5E0';
+        tr.appendChild(td);
+      } else if(type==='inv'){
+        const fg_r=Math.round(qi*0.45);const fg_w=Math.round(qi*0.15);const pcc=Math.round(qi*0.25);
+        const hb_a=Math.round(qi*0.1);const hb_p=Math.round(qi*0.05);
+        [fg_r,fg_w,pcc,hb_a,hb_p,qi,nqi].forEach(v=>{
+          const td=document.createElement('td');td.className='mono';td.textContent=v&&!skip?v.toLocaleString():'–';tr.appendChild(td);
+        });
+      } else {
+        const vals=[sup,net,wos];
+        vals.forEach((v,vi)=>{
+          const td=document.createElement('td');td.className='mono';
+          if(skip){td.textContent='–';td.style.color='#CBD5E0';}
+          else if(vi===1){td.textContent=(v<0?'−':'')+Math.abs(v||0).toLocaleString();td.className='mono '+netCls(v||0);}
+          else if(vi===2){td.textContent=v&&isFord?v.toFixed(1):'–';if(!isFord){td.style.color='#CBD5E0';}}
+          else td.textContent=v?v.toLocaleString():'–';
+          tr.appendChild(td);
+        });
+      }
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderNetting(){
+  const isFord=nettingView==='Ford';
+  const isGA=nettingView==='GA';
+  const rows=isFord?NETTING_FORD:isGA?NETTING_GA:[...NETTING_FORD,...NETTING_GA];
+  renderNettingSection('demand','demand',rows,isFord,isGA);
+  renderNettingSection('inv','inv',rows,isFord,isGA);
+  renderNettingSection('supply','supply',rows,isFord,isGA);
+}
+
+function openDrawer(sku){
+  document.getElementById('drawer-sku-title').textContent='SKU: '+sku;
+  document.getElementById('netting-drawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('netting-drawer').classList.remove('open');}
+
+// ═══════════════════════════════════════════════════════════
+// ALLOCATION
+// ═══════════════════════════════════════════════════════════
+function allocUpload(){alert('File picker would open. Upload your allocation Excel template.');}
+function saveAlloc(){alert('Allocation records saved successfully.');}
+function cancelAlloc(){renderAllocation();}
+
+function addAllocRow(){
+  ALLOC_DATA.push({batch:'BATCH-NEW-'+Date.now().toString().slice(-4),hb:'',metal:'',customer:'',alloy:'',desc:'',kg:0,pcl:'',target:'GA',date:new Date().toISOString().slice(0,10)});
+  renderAllocation();
+}
+
+function renderAllocation(){
+  const cols=['Batch Number','HB Material','Metal Type','Customer','Alloy','Description','Assigned Kg','Assigned PCL','Alloc To','Alloc Date'];
+  const thead=document.getElementById('alloc-thead');
+  thead.innerHTML='';cols.forEach(c=>{const th=document.createElement('th');th.textContent=c;thead.appendChild(th);});
+
+  const total=ALLOC_DATA.length;
+  const pages=Math.max(1,Math.ceil(total/allocPageSize));
+  allocPage=Math.min(allocPage,pages);
+  const start=(allocPage-1)*allocPageSize;
+  const pageRows=ALLOC_DATA.slice(start,start+allocPageSize);
+
+  const tbody=document.getElementById('alloc-tbody');tbody.innerHTML='';
+  pageRows.forEach((row,ri)=>{
+    const tr=document.createElement('tr');
+    const fields=['batch','hb','metal','customer','alloy','desc','kg','pcl','target','date'];
+    fields.forEach((f,fi)=>{
+      const td=document.createElement('td');
+      const inp=document.createElement('input');
+      inp.className='alloc-input';
+      inp.value=row[f]||'';
+      if(f==='kg')inp.type='number';
+      else if(f==='date')inp.type='date';
+      else inp.type='text';
+      if(f==='target'){
+        const sel=document.createElement('select');sel.className='alloc-input';
+        ['Ford','GA','Mixed'].forEach(o=>{const opt=document.createElement('option');opt.value=o;opt.textContent=o;if(o===row.target)opt.selected=true;sel.appendChild(opt);});
+        td.appendChild(sel);
+      } else { td.appendChild(inp); }
+      if(f==='batch')td.style.fontFamily="'JetBrains Mono',monospace";
+      if(f==='kg')td.style.textAlign='right';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  // Update pagination bar
+  const rowCount=document.getElementById('alloc-row-count');
+  if(rowCount)rowCount.textContent=`${total} records`;
+  const pagBar=document.querySelector('#page-allocation .pagination-bar');
+  if(pagBar){
+    pagBar.innerHTML=`
+      <span style="font-size:11px;color:var(--text-light);">Showing ${start+1}–${Math.min(start+pageRows.length,total)} of ${total} records</span>
+      <div class="pagination-btns">
+        <button class="page-btn" onclick="changeAllocPage(-1)" ${allocPage===1?'disabled':''}>‹ Prev</button>
+        ${Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===allocPage?'active':''}" onclick="goAllocPage(${i+1})">${i+1}</button>`).join('')}
+        <button class="page-btn" onclick="changeAllocPage(1)" ${allocPage===pages?'disabled':''}>Next ›</button>
+      </div>
+      <select class="filter-select" style="width:110px;padding:3px 7px;font-size:11px;" onchange="setAllocPageSize(this.value)">
+        <option value="5" ${allocPageSize===5?'selected':''}>5 / page</option>
+        <option value="10" ${allocPageSize===10?'selected':''}>10 / page</option>
+        <option value="50" ${allocPageSize===50?'selected':''}>All</option>
+      </select>`;
+  }
+}
+function changeAllocPage(d){allocPage=Math.max(1,Math.min(Math.ceil(ALLOC_DATA.length/allocPageSize),allocPage+d));renderAllocation();}
+function goAllocPage(p){allocPage=p;renderAllocation();}
+function setAllocPageSize(v){allocPageSize=parseInt(v);allocPage=1;renderAllocation();}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  document.getElementById('demand-filters-ga').classList.remove('hidden');
+  document.getElementById('demand-filters-ford').classList.add('hidden');
+});
+</script>
+</body>
+</html>
